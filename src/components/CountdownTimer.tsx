@@ -16,7 +16,7 @@ const Cell = ({ value, label }: { value: number; label: string }) => (
     <div className="bg-ink text-cream font-display font-black text-2xl md:text-3xl tabular-nums w-14 md:w-16 h-14 md:h-16 rounded-xl flex items-center justify-center shadow-soft">
       {String(value).padStart(2, "0")}
     </div>
-    <span className="text-[10px] mt-1.5 text-muted-foreground tracking-widest uppercase">{label}</span>
+    <span className="text-[10px] mt-1.5 text-muted-foreground  uppercase">{label}</span>
   </div>
 );
 

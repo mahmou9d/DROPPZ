@@ -86,7 +86,7 @@ const Register = () => {
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t border-border" />
           </div>
-          <span className="relative flex justify-center text-xs uppercase tracking-widest">
+          <span className="relative flex justify-center text-xs uppercase">
             <span className="bg-cream px-3 text-muted-foreground">
               أو بالإيميل
             </span>

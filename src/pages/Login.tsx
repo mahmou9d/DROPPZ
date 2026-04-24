@@ -68,7 +68,7 @@ const Login = () => {
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t border-border" />
           </div>
-          <span className="relative flex justify-center text-xs uppercase tracking-widest">
+          <span className="relative flex justify-center text-xs uppercase ">
             <span className="bg-cream px-3 text-muted-foreground">
               أو بالإيميل
             </span>
@@ -96,12 +96,7 @@ const Login = () => {
             <Label htmlFor="password" className="font-semibold">
               كلمة المرور
             </Label>
-            <Link
-              to="/forgot-password"
-              className="text-xs text-burnt hover:underline font-semibold"
-            >
-              نسيت كلمة المرور؟
-            </Link>
+
           </div>
           <div className="relative">
             <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -124,7 +119,13 @@ const Login = () => {
                 <Eye className="w-4 h-4" />
               )}
             </button>
-          </div>
+          </div>    
+                  <Link
+              to="/forgot-password"
+              className="text-xs text-burnt hover:underline font-semibold"
+            >
+              نسيت كلمة المرور؟
+            </Link>
         </div>
 
         <div className="flex items-center gap-2">

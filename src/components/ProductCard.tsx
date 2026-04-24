@@ -6,7 +6,7 @@ const ProductCard = ({ product }: { product: Product }) => {
     <div className="group relative">
       <div className="relative overflow-hidden rounded-2xl bg-sand aspect-[4/5] mb-4 shadow-soft">
         {product.badge && (
-          <span className="absolute top-3 right-3 z-10 bg-ink text-cream text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full">
+          <span className="absolute top-3 right-3 z-10 bg-ink text-cream text-[10px] font-bold uppercase px-2.5 py-1 rounded-full">
             {product.badge}
           </span>
         )}

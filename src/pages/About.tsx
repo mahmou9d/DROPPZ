@@ -48,7 +48,7 @@ const About = () => {
       <section className="container py-20">
         <div className="grid md:grid-cols-2 gap-12 items-center max-w-5xl mx-auto">
           <div>
-            <span className="text-burnt font-bold text-xs tracking-widest uppercase mb-3 block">
+            <span className="text-burnt font-bold text-xs uppercase mb-3 block">
               قصتنا
             </span>
             <h2 className="font-display font-black text-4xl md:text-5xl text-ink mb-6 leading-tight">
@@ -94,7 +94,7 @@ const About = () => {
       <section className="bg-sand/40 py-20">
         <div className="container">
           <div className="text-center mb-14 max-w-2xl mx-auto">
-            <span className="text-burnt font-bold text-xs tracking-widest uppercase mb-3 block">
+            <span className="text-burnt font-bold text-xs uppercase mb-3 block">
               قيمنا
             </span>
             <h2 className="font-display font-black text-4xl md:text-5xl text-ink leading-tight">

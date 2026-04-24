@@ -16,7 +16,7 @@ const PageHero = ({ eyebrow, title, subtitle, children }: PageHeroProps) => {
       <div className="absolute -bottom-32 -right-20 w-[28rem] h-[28rem] rounded-full bg-burnt-glow/15 blur-3xl" />
 
       <div className="container relative z-10 py-20 md:py-28 text-center">
-        <span className="inline-block text-burnt font-bold text-5xl tracking-[0.3em] uppercase mb-4">
+        <span className="inline-block text-burnt font-bold text-5xl uppercase mb-4">
           {eyebrow}
         </span>
         <h1 className="font-display font-black text-3xl md:text-3xl lg:text-7xl leading-[1.1] mb-5 text-balance">

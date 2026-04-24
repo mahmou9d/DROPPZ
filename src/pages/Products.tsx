@@ -65,7 +65,7 @@ const ProductsPage = () => {
     <aside className="space-y-8">
       {/* Search */}
       <div>
-        <label className="text-xs font-bold text-ink uppercase tracking-widest mb-3 block">بحث</label>
+        <label className="text-xs font-bold text-ink uppercase  mb-3 block">بحث</label>
         <div className="relative">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
@@ -79,7 +79,7 @@ const ProductsPage = () => {
 
       {/* Categories */}
       <div>
-        <h4 className="text-xs font-bold text-ink uppercase tracking-widest mb-3">الفئة</h4>
+        <h4 className="text-xs font-bold text-ink uppercase  mb-3">الفئة</h4>
         <ul className="space-y-1">
           {categories.map((c) => {
             const active = category === c.value;
@@ -104,7 +104,7 @@ const ProductsPage = () => {
 
       {/* Colors */}
       <div>
-        <h4 className="text-xs font-bold text-ink uppercase tracking-widest mb-3">اللون</h4>
+        <h4 className="text-xs font-bold text-ink uppercase  mb-3">اللون</h4>
         <div className="flex flex-wrap gap-2">
           {colors.map((c) => {
             const active = selectedColors.includes(c);
@@ -128,7 +128,7 @@ const ProductsPage = () => {
       {/* Price */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-xs font-bold text-ink uppercase tracking-widest">السعر</h4>
+          <h4 className="text-xs font-bold text-ink uppercase ">السعر</h4>
           <span className="text-xs font-semibold text-burnt">حتى {maxPrice} ج.م</span>
         </div>
         <input
@@ -193,7 +193,7 @@ const ProductsPage = () => {
 
             <div className="flex items-end justify-between flex-wrap gap-4">
               <div>
-                <span className="inline-block bg-ink text-cream text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded-full mb-3">
+                <span className="inline-block bg-ink text-cream text-[10px] font-bold uppercase px-3 py-1.5 rounded-full mb-3">
                   {filtered.length} منتج
                 </span>
                 <h1 className="font-display font-black text-4xl md:text-6xl text-ink leading-tight">
@@ -285,7 +285,7 @@ const ProductsPage = () => {
                   {filtered.map((p) => (
                     <div key={p.id} className="relative">
                       {!p.inStock && (
-                        <span className="absolute top-3 left-3 z-10 bg-cream/95 backdrop-blur text-ink text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full border border-border">
+                        <span className="absolute top-3 left-3 z-10 bg-cream/95 backdrop-blur text-ink text-[10px] font-bold uppercase px-2.5 py-1 rounded-full border border-border">
                           نفذت الكمية
                         </span>
                       )}

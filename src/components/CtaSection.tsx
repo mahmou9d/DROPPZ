@@ -1,4 +1,5 @@
 import { ArrowLeft, Flame } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const CtaSection = () => {
   return (
@@ -28,13 +29,13 @@ const CtaSection = () => {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <a
-                href="/products"
+              <Link
+                to="/products"
                 className="group inline-flex items-center gap-2 bg-burnt hover:bg-burnt-glow text-cream px-8 py-4 rounded-xl font-bold text-base shadow-burnt transition-all hover:scale-[1.02]"
               >
                 استفيد من العرض
                 <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

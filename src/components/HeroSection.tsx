@@ -1,6 +1,7 @@
 import { ArrowLeft, Sparkles, Star } from "lucide-react";
 import CountdownTimer from "./CountdownTimer";
 import heroImg from "@/assets/hero-tshirt.jpg";
+import { Link } from "react-router-dom";
 
 const HeroSection = () => {
   return (
@@ -45,13 +46,13 @@ const HeroSection = () => {
           </div>
 
           <div className="flex flex-wrap gap-4 mb-10">
-            <a
-              href="/products"
+            <Link
+              to="/products"
               className="group inline-flex items-center gap-2 bg-ink text-cream px-7 py-4 rounded-xl font-bold text-base shadow-elegant hover:shadow-burnt hover:bg-burnt transition-all duration-300"
             >
               تسوق المجموعة
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -75,7 +76,7 @@ const HeroSection = () => {
 
             {/* Floating price card */}
             <div className="absolute -bottom-6 -left-4 md:-left-8 bg-cream rounded-2xl p-4 shadow-elegant border border-border/50 animate-float-slow">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1">
+              <p className="text-[10px] text-muted-foreground uppercase mb-1">
                 يبدأ من
               </p>
               <p className="font-display font-black text-3xl text-ink leading-none">
@@ -86,7 +87,7 @@ const HeroSection = () => {
             {/* Floating badge */}
             <div className="absolute -top-4 -right-4 md:-right-6 bg-burnt text-cream rounded-full w-24 h-24 flex flex-col items-center justify-center font-display font-black shadow-burnt animate-pulse-glow rotate-12">
               <span className="text-2xl leading-none">30%</span>
-              <span className="text-[10px] mt-1 tracking-wider">خصم</span>
+              <span className="text-[10px] mt-1 ">خصم</span>
             </div>
           </div>
         </div>

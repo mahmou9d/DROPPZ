@@ -93,7 +93,7 @@ const Shipping = () => {
       {/* Process */}
       <section className="container py-20">
         <div className="text-center mb-14 max-w-2xl mx-auto">
-          <span className="text-burnt font-bold text-2xl tracking-widest uppercase mb-3 block">
+          <span className="text-burnt font-bold text-2xl uppercase mb-3 block">
             رحلة طلبك
           </span>
           <h2 className="font-display font-black text-4xl md:text-5xl text-ink leading-tight">
@@ -126,7 +126,7 @@ const Shipping = () => {
       <section className="bg-sand/40 py-20">
         <div className="container">
           <div className="text-center mb-12 max-w-2xl mx-auto">
-            <span className="text-burnt font-bold text-xs tracking-widest uppercase mb-3 block">
+            <span className="text-burnt font-bold text-xs uppercase mb-3 block">
               الأسعار والمواعيد
             </span>
             <h2 className="font-display font-black text-4xl md:text-5xl text-ink leading-tight">

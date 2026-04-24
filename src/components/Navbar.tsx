@@ -28,7 +28,7 @@ const Navbar = () => {
           </button>
           <a
             href="/"
-            className="hidden md:flex items-center gap-2 font-display font-black text-2xl tracking-tighter text-ink"
+            className="hidden md:flex items-center gap-2 font-display font-black text-2xl  text-ink"
           >
             <img src="/logo1.png" alt="Logo" width={180} height={40} />
           </a>
@@ -54,7 +54,7 @@ const Navbar = () => {
         </nav>
         <a
           href="/"
-          className="md:hidden font-display font-black text-2xl tracking-tighter text-ink"
+          className="md:hidden font-display font-black text-2xl  text-ink"
         >
           <img src="/logo1.png" alt="Logo" width={120} height={30} />
         </a>

@@ -37,7 +37,7 @@ const Footer = () => {
           <div>
             <a
               href="/"
-              className="font-display font-black text-3xl tracking-tighter text-cream block mb-4"
+              className="font-display font-black text-3xl  text-cream block mb-4"
             >
               <img src="/logo2.png" alt="Logo" width={180} height={40} />
             </a>

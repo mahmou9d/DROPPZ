@@ -21,13 +21,13 @@ const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
         <div className="relative z-10 flex flex-col gap-[20%] p-12 w-full text-cream">
           <Link
             to="/"
-            className="font-display font-black text-3xl tracking-tighter"
+            className="font-display font-black text-3xl"
           >
             D R O P P Z
           </Link>
 
           <div className="space-y-6">
-            <p className="text-burnt font-bold text-sm tracking-widest uppercase">
+            <p className="text-burnt font-bold text-sm uppercase">
               Streetwear · مصري
             </p>
             <h2 className="font-display font-black text-5xl xl:text-6xl leading-tight text-balance">
@@ -47,7 +47,7 @@ const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
       <section className="flex flex-col px-6 py-10 sm:px-12 lg:px-16">
         <Link
           to="/"
-          className="lg:hidden font-display font-black text-2xl tracking-tighter text-ink mb-10"
+          className="lg:hidden font-display font-black text-2xl  text-ink mb-10"
         >
           DROPPZ
         </Link>
