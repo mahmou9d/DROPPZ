@@ -60,9 +60,6 @@ const HeroSection = () => {
         <div className="lg:col-span-5 order-1 lg:order-2 relative animate-fade-in">
           <div className="relative">
             {/* Background card */}
-            <div className="absolute inset-0 bg-burnt rounded-[2rem] rotate-3 scale-95" />
-            <div className="absolute inset-0 bg-ink rounded-[2rem] -rotate-2 scale-95 opacity-90" />
-
             <div className="relative rounded-[2rem] overflow-hidden shadow-elegant">
               <img
                 src={heroImg}
@@ -71,7 +68,7 @@ const HeroSection = () => {
                 height={640}
                 className="w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
+
             </div>
 
             {/* Floating price card */}
