@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { ShoppingBag, Menu, User, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
-
+import { useCart } from "@/context/CartContext";
 
 
 const navItems = [
@@ -14,6 +14,7 @@ const navItems = [
 
 const Navbar = () => {
    const [open, setOpen] = useState(false);
+   const { count, setOpen: setCartOpen } = useCart();
   return (
     <header className="sticky top-0 z-50 bg-cream/80 backdrop-blur-lg border-b border-border/50">
       <div className="container flex items-center justify-between h-16 md:h-20">
@@ -69,13 +70,16 @@ const Navbar = () => {
             <User className="w-5 h-5" />
           </Link>
           <button
+            onClick={() => setCartOpen(true)}
             className="relative text-ink hover:text-burnt transition-colors"
             aria-label="السلة"
           >
             <ShoppingBag className="w-5 h-5" />
-            <span className="absolute -top-1.5 -right-1.5 bg-burnt text-cream text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-              2
-            </span>
+            {count > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-burnt text-cream text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center animate-fade-in">
+                {count}
+              </span>
+            )}
           </button>
         </div>
       </div>
