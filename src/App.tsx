@@ -15,13 +15,19 @@ import NotFound from "./pages/NotFound.tsx";
 import CartDrawer from "./components/CartDrawer.tsx";
 import { CartProvider } from "./context/CartContext.tsx";
 import Checkout from "./pages/Checkout.tsx";
+import AdminLayout from "./components/Adminlayout.tsx";
+import { ProtectedRoute } from "./lib/ProtectedRoute.tsx";
+import OverviewPage from "./components/Overviewpage.tsx";
+import CategoriesPage from "./components/Categoriespage.tsx";
+import ProductsPage from "./components/Productspage.tsx";
+import Orderspage from "./components/Orderspage.tsx";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-            <CartProvider>
+      <CartProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -36,6 +42,46 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/shipping" element={<Shipping />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminLayout>
+                    <OverviewPage />
+                  </AdminLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/categories"
+              element={
+                <ProtectedRoute>
+                  <AdminLayout>
+                    <CategoriesPage />
+                  </AdminLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/products"
+              element={
+                <ProtectedRoute>
+                  <AdminLayout>
+                    <ProductsPage />
+                  </AdminLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/orders"
+              element={
+                <ProtectedRoute>
+                  <AdminLayout>
+                    <Orderspage />
+                  </AdminLayout>
+                </ProtectedRoute>
+              }
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
