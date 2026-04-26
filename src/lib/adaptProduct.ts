@@ -33,16 +33,25 @@ export const adaptProduct = (p: ApiProduct): UiProduct & {
   const lowest = parseFloat(p.lowest_price || p.price || "0") || 0;
   const highest = parseFloat(p.highest_price || "0") || 0;
 
-  // Collect unique sizes (volumes) from variants — preserve original order
+  // Collect unique sizes (volumes) from variants
+  const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
   const seen = new Set<string>();
   const sizes: string[] = [];
   for (const v of variants) {
-    const s = sizeFromVolume(v.volume);
+    const s = sizeFromVolume(v.volume).toUpperCase();
     if (s && !seen.has(s)) {
       seen.add(s);
       sizes.push(s);
     }
   }
+  sizes.sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(a);
+    const ib = SIZE_ORDER.indexOf(b);
+    if (ia === -1 && ib === -1) return a.localeCompare(b);
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
 
   const inStock = variants.length
     ? variants.some((v) => (v.stock ?? 0) > 0 && v.is_active !== false)
