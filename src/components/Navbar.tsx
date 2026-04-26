@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
-import { ShoppingBag, Menu, User, X } from "lucide-react";
+import { ShoppingBag, Menu, User, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/hooks/useAuth";
 
 
 const navItems = [
