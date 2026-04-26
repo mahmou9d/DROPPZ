@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Filter, X, SlidersHorizontal, Search, ChevronDown, Home } from "lucide-react";
+import { Filter, X, SlidersHorizontal, Search, ChevronDown, Home, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import { products, categories, colors, type ProductCategory } from "@/lib/products";
+import { categories, colors, type ProductCategory } from "@/lib/products";
+import { useGetProducts } from "@/hooks/useProducts";
+import { adaptProduct } from "@/lib/adaptProduct";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "rating" | "newest";
 
@@ -24,6 +26,9 @@ const ProductsPage = () => {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("featured");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { data: apiData, isLoading, isError } = useGetProducts({ all: true, search: search || undefined });
+  const products = useMemo(() => (apiData?.products || []).map(adaptProduct), [apiData]);
 
   const filtered = useMemo(() => {
     let list = products.filter((p) => {
