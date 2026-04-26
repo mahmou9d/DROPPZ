@@ -17,16 +17,14 @@ import {
 import { useGetCategory } from "@/hooks/useDashboard";
 import {
   ErrorResponse,
-  NotificationState,
   SubVariant,
   Volume,
   TabType,
   Variant,
 } from "@/type/type";
-import { useShowNotification } from "@/utils/showNotification";
+import { toast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { useTranslation } from "@/lib/Usetranslation";
 
 export const emptyV = (): Volume => ({
   volume: "",
@@ -49,11 +47,11 @@ export function useProductPage({
 }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<TabType>("create");
-  const { isArabic } = useTranslation();
+
   const { data: categories } = useGetCategory();
   const categoriesEn = categories?.filter((c) => c.name === category);
   console.log(categoriesEn, "p");
-  
+
   const productsParams = {
     all: true,
     search: search || undefined,
@@ -64,18 +62,12 @@ export function useProductPage({
     useGetProducts(productsParams);
 
   const catOptions = [
-    { value: "", label: "Select category…" },
+    { value: "", label: "اختر الفئة..." },
     ...(categories?.map((c) => ({
-      value: isArabic ? c.name_ar : c.name_en,
-      label: isArabic ? c.name_ar : c.name_en,
+      value: c.name_ar,
+      label: c.name_ar,
     })) ?? []),
   ];
-
-  /* ---- Notification ---- */
-  const [notification, setNotification] = useState<NotificationState | null>(
-    null,
-  );
-  const showNotification = useShowNotification(setNotification);
 
   /* ---- Shared product for variant tabs ---- */
   const [varPid, setVarPid] = useState<number | null>(null);
@@ -93,7 +85,7 @@ export function useProductPage({
   const [cf, setCf] = useState({
     name_en: "",
     name_ar: "",
-    categories: [] as string[], // ✅ list of name strings
+    categories: [] as string[],
     fragrance_family_en: "",
     fragrance_family_ar: "",
     description_en: "",
@@ -126,7 +118,6 @@ export function useProductPage({
       setCf((f) => ({ ...f, [k]: value }));
     };
 
-  // ✅ setter خاص للـ categories (بتاخد string[])
   const setCfCategories = (names: string[]) =>
     setCf((f) => ({ ...f, categories: names }));
 
@@ -177,7 +168,7 @@ export function useProductPage({
   const [ef, setEf] = useState({
     name_en: "",
     name_ar: "",
-    categories: [] as string[], // ✅ list of name strings
+    categories: [] as string[],
     fragrance_family_en: "",
     fragrance_family_ar: "",
     description_en: "",
@@ -200,7 +191,7 @@ export function useProductPage({
       setEf({
         name_en: singleProduct.name_en ?? "",
         name_ar: singleProduct.name_ar ?? "",
-        categories: singleProduct.categories ?? [], // ✅ بيجي string[] من الـ API
+        categories: singleProduct.categories ?? [],
         fragrance_family_en: singleProduct.fragrance_family_en ?? "",
         fragrance_family_ar: singleProduct.fragrance_family_ar ?? "",
         description_en: singleProduct.description_en ?? "",
@@ -217,7 +208,7 @@ export function useProductPage({
       e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setEf((f) => ({ ...f, [k]: value }));
   };
-  // ✅ setter خاص للـ categories في Edit
+
   const setEfCategories = (names: string[]) =>
     setEf((f) => ({ ...f, categories: names }));
 
@@ -296,7 +287,7 @@ export function useProductPage({
       volume: v.volume ?? "",
       price: v.price ?? "",
       compare_at_price: v.compare_at_price ?? "",
-      stock: String(v.stock) ?? "0",
+      stock: String(v.stock) ,
       is_active: v.is_active ? "true" : "false",
     });
     setEvStep("idle");
@@ -314,7 +305,9 @@ export function useProductPage({
         fd.append("img", f);
         const res: any = await uploadImgAsync({ payload: fd, variant_id: vid });
         if (res?.id) uploadedIds.push(res.id);
-      } catch {}
+      } catch (error) {
+        console.log(error)
+      }
     }
     if (
       variantData.thumbnailIndex > 0 &&
@@ -327,7 +320,9 @@ export function useProductPage({
             onError: () => res(),
           }),
         );
-      } catch {}
+      } catch (error) {
+        console.log(error);
+      }
     }
   };
 
@@ -335,14 +330,19 @@ export function useProductPage({
   /* Handlers                                                          */
   /* ---------------------------------------------------------------- */
   const handleCreate = async () => {
-    if (!cf.name_en || !cf.name_ar || !cf.categories.length || !cf.description_ar ||!cf.description_en ||!cf.fragrance_family_ar||!cf.fragrance_family_en) {
-      // ✅ .length
-      showNotification(
-        isArabic
-          ? "اسم والفئه مطلوب"
-          : "Name & category & description && fragrance required.",
-        "error",
-      );
+    if (
+      !cf.name_en ||
+      !cf.name_ar ||
+      !cf.categories.length ||
+      !cf.description_ar ||
+      !cf.description_en ||
+      !cf.fragrance_family_ar ||
+      !cf.fragrance_family_en
+    ) {
+      toast({
+        title: "الاسم والفئة والوصف والعائلة العطرية مطلوبة",
+        variant: "destructive",
+      });
       return;
     }
     setCStep("creating");
@@ -350,7 +350,7 @@ export function useProductPage({
       const created: any = await createAsync({
         name_ar: cf.name_ar,
         name_en: cf.name_en,
-        categories: cf.categories, 
+        categories: cf.categories,
         description_ar: cf.description_ar,
         description_en: cf.description_en,
         fragrance_family_ar: cf.fragrance_family_ar,
@@ -383,7 +383,7 @@ export function useProductPage({
         }
       }
       setCStep("done");
-      showNotification(isArabic? "تم إنشاء المنتج بنجاح" : "Product created!", "success");
+      toast({ title: "تم إنشاء المنتج بنجاح" });
       setCf({
         name_en: "",
         name_ar: "",
@@ -398,10 +398,11 @@ export function useProductPage({
       setTimeout(() => setCStep("idle"), 2000);
     } catch (err: unknown) {
       const e = err as AxiosError<ErrorResponse>;
-      showNotification(
-        e?.response?.data?.message || (e as any)?.message || "Failed.",
-        "error",
-      );
+      toast({
+        title:
+          e?.response?.data?.message || (e as any)?.message || "فشل الإنشاء",
+        variant: "destructive",
+      });
       setCStep("idle");
     }
   };
@@ -411,15 +412,15 @@ export function useProductPage({
       { product_id: id },
       {
         onSuccess: () => {
-          showNotification(isArabic? "تم حذف المنتج بنجاح" : "Product deleted.", "success");
+          toast({ title: "تم حذف المنتج بنجاح" });
           setConfirmDeletePid(null);
           if (pid === id) setPid(null);
         },
         onError: (e: AxiosError<ErrorResponse>) => {
-          showNotification(
-            e?.response?.data?.message || "Delete failed.",
-            "error",
-          );
+          toast({
+            title: e?.response?.data?.message || "فشل الحذف",
+            variant: "destructive",
+          });
           setConfirmDeletePid(null);
         },
       },
@@ -428,14 +429,14 @@ export function useProductPage({
 
   const handleEdit = async () => {
     if (!pid) {
-      showNotification(isArabic? "اختر المنتج" : "Select a product.", "error");
+      toast({ title: "اختر المنتج أولاً", variant: "destructive" });
       return;
     }
     setEStep("updating");
     const payload: any = {};
     if (ef.name_en) payload.name_en = ef.name_en;
     if (ef.name_ar) payload.name_ar = ef.name_ar;
-    if (ef.categories.length) payload.categories = ef.categories; // ✅ .length
+    if (ef.categories.length) payload.categories = ef.categories;
     if (ef.description_en) payload.description_en = ef.description_en;
     if (ef.description_ar) payload.description_ar = ef.description_ar;
     if (ef.fragrance_family_en)
@@ -452,29 +453,27 @@ export function useProductPage({
         ),
       );
       setEStep("done");
-      showNotification(isArabic? "تم التحديث بنجاح" : "Updated successfully", "success");
+      toast({ title: "تم التحديث بنجاح" });
       setTimeout(() => setEStep("idle"), 2000);
     } catch (err: unknown) {
       const e = err as AxiosError<ErrorResponse>;
-      showNotification(
-        e?.response?.data?.message || (e as any)?.message || "Update failed.",
-        "error",
-      );
+      toast({
+        title:
+          e?.response?.data?.message || (e as any)?.message || "فشل التحديث",
+        variant: "destructive",
+      });
       setEStep("idle");
     }
   };
 
   const handleAddVariant = async () => {
     if (!varPid) {
-      showNotification(isArabic? "اختر منتج" : "Select a product.", "error");
+      toast({ title: "اختر منتجاً أولاً", variant: "destructive" });
       return;
     }
     const filled = avars.filter((v) => v.volume && v.price);
     if (!filled.length) {
-      showNotification(isArabic? "يجب تحديد حجم وسعر" :
-        "Add at least one variant with volume & price.",
-        "error",
-      );
+      toast({ title: "يجب تحديد حجم وسعر على الأقل", variant: "destructive" });
       return;
     }
     setAvStep("adding");
@@ -505,22 +504,23 @@ export function useProductPage({
       setNewlyCreatedVids(ids);
       refreshVariantProduct();
       setAvStep("done");
-      showNotification(isArabic? "تم الإضافة بنجاح" : "Variants added!", "success");
+      toast({ title: "تم الإضافة بنجاح" });
       setAvars([emptyV()]);
       setTimeout(() => setAvStep("idle"), 2000);
     } catch (err: unknown) {
       const e = err as AxiosError<ErrorResponse>;
-      showNotification(
-        e?.response?.data?.message || (e as any)?.message || "Failed.",
-        "error",
-      );
+      toast({
+        title:
+          e?.response?.data?.message || (e as any)?.message || "فشل الإضافة",
+        variant: "destructive",
+      });
       setAvStep("idle");
     }
   };
 
   const handleEditVariant = async () => {
     if (!selectedVid) {
-      showNotification(isArabic? "اختر المنتج" : "Select a variant.", "error");
+      toast({ title: "اختر المتغير أولاً", variant: "destructive" });
       return;
     }
     setEvStep("updating");
@@ -533,13 +533,13 @@ export function useProductPage({
       payload.is_active = evf.is_active === "true";
       await updateVariantAsync({ variant_id: selectedVid, payload });
       setEvStep("done");
-      showNotification(isArabic? "تم التحديث بنجاح" : "Variant updated.", "success");
+      toast({ title: "تم تحديث المتغير بنجاح" });
       setTimeout(() => setEvStep("idle"), 2000);
     } catch (err: any) {
-      showNotification(
-        err?.response?.data?.message || err?.message || "Failed.",
-        "error",
-      );
+      toast({
+        title: err?.response?.data?.message || err?.message || "فشل التحديث",
+        variant: "destructive",
+      });
       setEvStep("idle");
     }
   };
@@ -549,20 +549,28 @@ export function useProductPage({
       { variant_id: vid },
       {
         onSuccess: () => {
-          showNotification(isArabic? "تم حذف المنتج بنجاح" : "Variant deleted.", "success");
+          toast({ title: "تم حذف المتغير بنجاح" });
           setConfirmDeleteVid(null);
           setSelectedVid(null);
           refreshVariantProduct();
         },
         onError: (e: AxiosError<ErrorResponse>) => {
-          showNotification(
-            e?.response?.data?.message || "Delete failed.",
-            "error",
-          );
+          toast({
+            title: e?.response?.data?.message || "فشل الحذف",
+            variant: "destructive",
+          });
           setConfirmDeleteVid(null);
         },
       },
     );
+  };
+
+  // دالة showNotification للتوافق مع المكونات اللي بتستخدمها (ImgGallery مثلاً)
+  const showNotification = (message: string, type: "success" | "error") => {
+    toast({
+      title: message,
+      variant: type === "error" ? "destructive" : "default",
+    });
   };
 
   return {
@@ -570,14 +578,13 @@ export function useProductPage({
     tab,
     setTab,
     catOptions,
-    notification,
     showNotification,
     productsData,
     loadingProducts,
     /* create */
     cf,
     sc,
-    setCfCategories, // ✅ استخدمه في الـ MultiSelect بدل sc
+    setCfCategories,
     cvars,
     setCVars,
     cStep,
@@ -594,7 +601,7 @@ export function useProductPage({
     setPid,
     ef,
     se,
-    setEfCategories, // ✅ استخدمه في الـ MultiSelect بدل se
+    setEfCategories,
     eStep,
     singleProduct,
     loadingSingle,

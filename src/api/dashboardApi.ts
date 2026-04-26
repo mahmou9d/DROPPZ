@@ -53,7 +53,7 @@ export const dashboardAPI = {
     const { data } = await apiClient.get<TopSellingResponse>(
       "/charts/products/top-selling/",
     );
-    return data || [];
+    return data 
   },
 
   patchOrders: async (payload: {
@@ -78,7 +78,7 @@ export const dashboardAPI = {
     const { data } = await apiClient.get<LowStockResponse>(
       "/charts/products/low/",
     );
-    return data || [];
+    return data 
   },
 
   getCategories: async (params?: {

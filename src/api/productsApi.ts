@@ -1,5 +1,3 @@
-"use client";
-
 import { apiClient } from "@/lib/apiClient";
 import { publicClient } from "@/lib/publicClient";
 import {
@@ -47,7 +45,6 @@ export const productsAPI = {
     id: number,
     all: boolean = false,
   ): Promise<Product> => {
-    try {
       if (!id || id <= 0) {
         throw new Error("Invalid product ID");
       }
@@ -59,10 +56,6 @@ export const productsAPI = {
       // console.log("Single Product Response:", data);
 
       return data;
-    } catch (error) {
-      // console.error(`Error fetching product ${id}:`, error);
-      throw error;
-    }
   },
   createProduct: async (
     payload: CreateProduct,

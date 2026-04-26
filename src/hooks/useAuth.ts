@@ -5,7 +5,7 @@ import { authAPI } from "../api/authApi";
 import { ErrorResponse, LoginRequest, SignupRequest } from "../type/type";
 import { storage } from "@/lib/storage";
 import { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 
 export const authKeys = {
   all: ["auth"] as const,
@@ -74,7 +74,7 @@ export const usePasswordResetConfirm = () => {
 
 export const useLogout = () => {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const navigate = useNavigate();
   return useMutation({
     mutationFn: authAPI.logout,
     onSuccess: () => {
@@ -83,8 +83,7 @@ export const useLogout = () => {
       localStorage.removeItem("role");
       storage.clearAll();
       queryClient.clear();
-      router.push("/");
-      router.refresh();
+navigate("/", { replace: true });
     },
     onError: (error: AxiosError<ErrorResponse>) => {
       localStorage.removeItem("access");
@@ -93,8 +92,7 @@ export const useLogout = () => {
 
       storage.clearAll();
       queryClient.clear();
-      router.push("/");
-      router.refresh();
+      navigate("/", { replace: true });
     },
   });
 };
