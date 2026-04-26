@@ -93,6 +93,8 @@ const Login = () => {
               id="email"
               type="email"
               placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="h-12 pr-10"
               required
             />
@@ -112,6 +114,8 @@ const Login = () => {
               id="password"
               type={showPassword ? "text" : "password"}
               placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="h-12 pr-10 pl-10"
               required
             />
@@ -148,10 +152,10 @@ const Login = () => {
 
         <Button
           type="submit"
-          disabled={loading}
+          disabled={isPending}
           className="w-full h-12 bg-ink text-cream hover:bg-ink/90 font-bold text-base"
         >
-          {loading ? "جاري الدخول..." : "تسجيل الدخول"}
+          {isPending ? "جاري الدخول..." : "تسجيل الدخول"}
         </Button>
 
         <Link
