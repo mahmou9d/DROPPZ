@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Product as ApiProduct, Variant } from "@/type/type";
 import type { Product as UiProduct } from "@/lib/products";
 import placeholder from "@/assets/product-1.jpg";

@@ -4,6 +4,7 @@ import { Product } from "@/lib/products";
 import { useCart } from "@/context/CartContext";
 import { toast } from "@/hooks/use-toast";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type CardProduct = Product & { apiId?: number; variants?: any[] };
 
 const ProductCard = ({ product }: { product: CardProduct }) => {

@@ -1,6 +1,4 @@
-"use client";
 
-import { useTranslation } from "@/lib/Usetranslation";
 
 export const P = ({ t, s }: { t: string; s?: string }) => (
   <div className="mb-[26px]">
@@ -109,7 +107,6 @@ export function Btn({
   variant?: "primary" | "ghost" | "danger";
   loading?: boolean;
 }) {
-  const { t } = useTranslation();
 
   const variants = {
     primary: "bg-[#111] text-white border-none",
@@ -128,7 +125,7 @@ export function Btn({
       `}
       {...p}
     >
-      {loading ? t.adminui.loading : children}
+      {loading ? "جارٍ التحميل..." : children}
     </button>
   );
 }

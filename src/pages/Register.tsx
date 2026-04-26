@@ -48,6 +48,7 @@ const Register = () => {
       });
       toast.success("تم إنشاء الحساب ✓ سجّل الدخول الآن");
       navigate("/login");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const data = err?.response?.data || {};
       const msg =
@@ -55,6 +56,7 @@ const Register = () => {
         data.email ||
         data.password1 ||
         data.non_field_errors ||
+        data.message ||
         "فشل إنشاء الحساب";
       toast.error(String(msg));
     }

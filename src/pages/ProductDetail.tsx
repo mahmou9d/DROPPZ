@@ -53,6 +53,7 @@ const ProductDetailPage = () => {
     if (!apiProduct) return [];
     const imgs: string[] = [];
     for (const v of apiProduct.variants || []) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       for (const img of (v.images || []) as any[]) {
         const url = typeof img === "string" ? img : img?.url;
         if (url && !imgs.includes(url)) imgs.push(url);

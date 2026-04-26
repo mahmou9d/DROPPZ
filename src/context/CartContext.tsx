@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   createContext,
   useContext,
@@ -86,7 +87,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {}
+    } catch (error) {
+      console.error("Failed to save cart items to localStorage", error);
+    }
   }, [items]);
 
   const getProduct: CartContextType["getProduct"] = (productId) => {

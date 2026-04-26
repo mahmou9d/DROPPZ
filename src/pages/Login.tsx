@@ -22,9 +22,10 @@ const Login = () => {
       await login({ email, password });
       toast.success("تم تسجيل الدخول بنجاح ✓");
       navigate("/");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const msg =
-        err?.response?.data?.detail ||
+        err?.response?.data?.message ||
         err?.response?.data?.non_field_errors ||
         "فشل تسجيل الدخول، تحقق من البيانات";
       toast.error(String(msg));
