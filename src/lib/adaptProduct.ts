@@ -3,17 +3,14 @@ import type { Product as ApiProduct, Variant } from "@/type/type";
 import type { Product as UiProduct } from "@/lib/products";
 import placeholder from "@/assets/product-1.jpg";
 
+/**
+ * Use the variant's `volume` directly as the displayed "size".
+ * The API may return values like "50ml", "100ml", "S", "M", etc.
+ * We keep the original string and just trim it.
+ */
 const sizeFromVolume = (v?: string): string => {
-  if (!v) return "M";
-  const map: Record<string, string> = {
-    S: "S",
-    M: "M",
-    L: "L",
-    XL: "XL",
-    XXL: "XXL",
-  };
-  const up = v.toUpperCase().trim();
-  return map[up] ?? up;
+  if (!v) return "";
+  return String(v).trim();
 };
 
 const firstImage = (variants?: Variant[], thumbnail?: string | null) => {
@@ -36,10 +33,16 @@ export const adaptProduct = (p: ApiProduct): UiProduct & {
   const lowest = parseFloat(p.lowest_price || p.price || "0") || 0;
   const highest = parseFloat(p.highest_price || "0") || 0;
 
-  // Collect unique sizes from variants
-  const sizes = Array.from(
-    new Set(variants.map((v) => sizeFromVolume(v.volume)).filter(Boolean)),
-  );
+  // Collect unique sizes (volumes) from variants — preserve original order
+  const seen = new Set<string>();
+  const sizes: string[] = [];
+  for (const v of variants) {
+    const s = sizeFromVolume(v.volume);
+    if (s && !seen.has(s)) {
+      seen.add(s);
+      sizes.push(s);
+    }
+  }
 
   const inStock = variants.length
     ? variants.some((v) => (v.stock ?? 0) > 0 && v.is_active !== false)
@@ -65,19 +68,24 @@ export const adaptProduct = (p: ApiProduct): UiProduct & {
     reviews: p.review_count ?? 0,
     category: (p.category_name || p.category || "tshirts") as any,
     color: p.fragrance_family_ar || p.fragrance_family_en || "—",
-    sizes: sizes.length ? sizes : ["M"],
+    sizes: sizes.length ? sizes : [],
     inStock,
     variants,
   };
 };
 
+/**
+ * Find the API variant id that matches the chosen size (volume string).
+ * Falls back to the first active variant if no exact match.
+ */
 export const variantIdForSize = (
   variants: Variant[] | undefined,
   size: string,
 ): number | undefined => {
   if (!variants?.length) return undefined;
+  const target = sizeFromVolume(size);
   const match = variants.find(
-    (v) => sizeFromVolume(v.volume) === size && v.is_active !== false,
+    (v) => sizeFromVolume(v.volume) === target && v.is_active !== false,
   );
-  return (match ?? variants[0])?.id;
+  return (match ?? variants.find((v) => v.is_active !== false) ?? variants[0])?.id;
 };
