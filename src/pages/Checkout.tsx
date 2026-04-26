@@ -19,6 +19,9 @@ import Footer from "@/components/Footer";
 import { useCart } from "@/context/CartContext";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { usePlaceOrder } from "@/hooks/usePayment";
+import { cartAPI } from "@/api/cartApi";
+import { storage } from "@/lib/storage";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
@@ -41,6 +44,7 @@ type Payment = "cod" | "card" | "wallet";
 const Checkout = () => {
   const { items, getProduct, subtotal, clear } = useCart();
   const navigate = useNavigate();
+  const { mutateAsync: placeOrder } = usePlaceOrder();
 
   const [payment, setPayment] = useState<Payment>("cod");
   const [coupon, setCoupon] = useState("");
@@ -89,7 +93,7 @@ const Checkout = () => {
     }
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!valid) {
       toast({
@@ -100,15 +104,62 @@ const Checkout = () => {
       return;
     }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      // Push current cart lines to backend so the order has items.
+      // Best-effort: backend may already have them for logged-in users.
+      const isLoggedIn = !!storage.getToken("access");
+      if (!isLoggedIn) {
+        // For guests, ensure server cart is in sync via device id
+        for (const it of items) {
+          if (it.variantId) {
+            try {
+              await cartAPI.addToCart({
+                variant_id: it.variantId,
+                quantity: it.qty,
+              });
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+
+      const paymentMap: Record<Payment, string> = {
+        cod: "cod",
+        card: "card",
+        wallet: "wallet",
+      };
+
+      const res = await placeOrder({
+        full_name: form.fullName,
+        full_address: form.address,
+        guest_email: form.email,
+        order_notes: form.notes,
+        phone_number: form.phone,
+        country: "EG",
+        payment_method: paymentMap[payment],
+        governorate_id: form.city,
+      });
+
       clear();
       toast({
         title: "تم تأكيد الطلب 🎉",
-        description: `هنبعتلك تأكيد على ${form.email || form.phone} قريباً`,
+        description: res?.message || `طلبك رقم #${res?.order_id || ""} اتسجّل`,
       });
       navigate("/");
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.detail ||
+        err?.response?.data?.message ||
+        "تعذّر إتمام الطلب، حاول تاني";
+      toast({
+        title: "فشل الطلب",
+        description: String(msg),
+        variant: "destructive",
+      });
+    } finally {
       setLoading(false);
-    }, 1200);
+    }
   };
 
   return (

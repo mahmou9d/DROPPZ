@@ -4,8 +4,10 @@ import { Product } from "@/lib/products";
 import { useCart } from "@/context/CartContext";
 import { toast } from "@/hooks/use-toast";
 
-const ProductCard = ({ product }: { product: Product }) => {
-   const { addItem, setOpen } = useCart();
+type CardProduct = Product & { apiId?: number; variants?: any[] };
+
+const ProductCard = ({ product }: { product: CardProduct }) => {
+  const { addItem, setOpen } = useCart();
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -15,7 +17,6 @@ const ProductCard = ({ product }: { product: Product }) => {
     }
     addItem(product, product.sizes[0], 1);
     setOpen(true);
-    toast({ title: "تمت الإضافة للسلة ✓", description: product.name });
   };
   return (
     <Link to={`/products/${product.id}`} className="group relative block">
@@ -34,8 +35,9 @@ const ProductCard = ({ product }: { product: Product }) => {
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <button
-           onClick={handleAdd}
-          className="absolute bottom-3 left-3 right-3 bg-ink text-cream py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 translate-y-16 group-hover:translate-y-0 transition-transform duration-500 shadow-elegant hover:bg-burnt"        >
+          onClick={handleAdd}
+          className="absolute bottom-3 left-3 right-3 bg-ink text-cream py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 translate-y-16 group-hover:translate-y-0 transition-transform duration-500 shadow-elegant hover:bg-burnt"
+        >
           <ShoppingBag className="w-4 h-4" />
           أضف للسلة
         </button>

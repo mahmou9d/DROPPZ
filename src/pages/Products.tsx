@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Filter, X, SlidersHorizontal, Search, ChevronDown, Home } from "lucide-react";
+import { Filter, X, SlidersHorizontal, Search, ChevronDown, Home, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import { products, categories, colors, type ProductCategory } from "@/lib/products";
+import { categories, colors, type ProductCategory } from "@/lib/products";
+import { useGetProducts } from "@/hooks/useProducts";
+import { adaptProduct } from "@/lib/adaptProduct";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "rating" | "newest";
 
@@ -24,6 +26,9 @@ const ProductsPage = () => {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("featured");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { data: apiData, isLoading, isError } = useGetProducts({ all: true, search: search || undefined });
+  const products = useMemo(() => (apiData?.products || []).map(adaptProduct), [apiData]);
 
   const filtered = useMemo(() => {
     let list = products.filter((p) => {
@@ -268,7 +273,13 @@ const ProductsPage = () => {
               )}
 
               {/* Grid */}
-              {filtered.length === 0 ? (
+              {isLoading ? (
+                <div className="flex items-center justify-center py-20">
+                  <Loader2 className="w-8 h-8 animate-spin text-burnt" />
+                </div>
+              ) : isError ? (
+                <p className="text-center text-muted-foreground py-20">تعذّر تحميل المنتجات</p>
+              ) : filtered.length === 0 ? (
                 <div className="text-center py-20 border-2 border-dashed border-border rounded-2xl">
                   <Filter className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
                   <h3 className="font-display font-bold text-xl text-ink mb-2">مفيش منتجات مطابقة</h3>

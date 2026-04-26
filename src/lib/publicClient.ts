@@ -3,8 +3,8 @@
 import axios from "axios";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL ||
-  "https://hopeful-flow-production-c143.up.railway.app/api";
+  (import.meta as any).env?.VITE_API_BASE_URL ||
+  "https://api.miskstores.com/api";
 
 export const publicClient = axios.create({
   baseURL: BASE_URL,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
@@ -16,11 +16,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
+import { useSignup } from "@/hooks/useAuth";
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { mutateAsync: signup, isPending } = useSignup();
+  const navigate = useNavigate();
 
   const strength = [
     { label: "٨ حروف على الأقل", ok: password.length >= 8 },
@@ -31,15 +37,27 @@ const Register = () => {
     { label: "رقم واحد على الأقل", ok: /\d/.test(password) },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      toast.success(
-        "تم إنشاء الحساب! (واجهة فقط — فعّل Lovable Cloud لتفعيل المصادقة)",
-      );
-    }, 800);
+    try {
+      await signup({
+        full_name: `${firstName} ${lastName}`.trim(),
+        email,
+        password1: password,
+        password2: password,
+      });
+      toast.success("تم إنشاء الحساب ✓ سجّل الدخول الآن");
+      navigate("/login");
+    } catch (err: any) {
+      const data = err?.response?.data || {};
+      const msg =
+        data.detail ||
+        data.email ||
+        data.password1 ||
+        data.non_field_errors ||
+        "فشل إنشاء الحساب";
+      toast.error(String(msg));
+    }
   };
 
   return (
@@ -103,6 +121,8 @@ const Register = () => {
               <Input
                 id="firstName"
                 placeholder="أحمد"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
                 className="h-12 pr-10"
                 required
               />
@@ -112,7 +132,14 @@ const Register = () => {
             <Label htmlFor="lastName" className="font-semibold">
               الاسم الأخير
             </Label>
-            <Input id="lastName" placeholder="محمد" className="h-12" required />
+            <Input
+              id="lastName"
+              placeholder="محمد"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className="h-12"
+              required
+            />
           </div>
         </div>
 
@@ -126,6 +153,8 @@ const Register = () => {
               id="email"
               type="email"
               placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="h-12 pr-10"
               required
             />
@@ -142,6 +171,8 @@ const Register = () => {
               id="phone"
               type="tel"
               placeholder="01xxxxxxxxx"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               className="h-12 pr-10"
               required
             />
@@ -213,10 +244,10 @@ const Register = () => {
 
         <Button
           type="submit"
-          disabled={loading}
+          disabled={isPending}
           className="w-full h-12 bg-ink text-cream hover:bg-ink/90 font-bold text-base"
         >
-          {loading ? "جاري إنشاء الحساب..." : "إنشاء حسابي"}
+          {isPending ? "جاري إنشاء الحساب..." : "إنشاء حسابي"}
         </Button>
 
         <Link

@@ -1,9 +1,13 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import ProductCard from "./ProductCard";
-import { products } from "@/lib/products";
 import { Link } from "react-router-dom";
+import { useGetProducts } from "@/hooks/useProducts";
+import { adaptProduct } from "@/lib/adaptProduct";
 
 const ProductsSection = () => {
+  const { data, isLoading, isError } = useGetProducts({ page: 1 });
+  const items = (data?.products || []).slice(0, 4).map(adaptProduct);
+
   return (
     <section id="products" className="py-16 md:py-24 bg-background">
       <div className="container">
@@ -25,11 +29,25 @@ const ProductsSection = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
-          {products.slice(0, 4).map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        {isLoading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-burnt" />
+          </div>
+        )}
+
+        {isError && (
+          <p className="text-center text-muted-foreground py-10">
+            تعذّر تحميل المنتجات حالياً
+          </p>
+        )}
+
+        {!isLoading && !isError && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
+            {items.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

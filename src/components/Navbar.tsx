@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
-import { ShoppingBag, Menu, User, X } from "lucide-react";
+import { ShoppingBag, Menu, User, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/hooks/useAuth";
 
 
 const navItems = [
@@ -15,6 +16,7 @@ const navItems = [
 const Navbar = () => {
    const [open, setOpen] = useState(false);
    const { count, setOpen: setCartOpen } = useCart();
+   const { isAuthenticated, logout } = useAuth();
   return (
     <header className="sticky top-0 z-50 bg-cream/80 backdrop-blur-lg border-b border-border/50">
       <div className="container flex items-center justify-between h-16 md:h-20">
@@ -62,13 +64,24 @@ const Navbar = () => {
         {/* الجزء الأيمن: السلة (مساحة مرنة ومحاذاة لليسار/النهاية) */}
         <div className="md:flex-1 flex items-center justify-end gap-5 md:gap-4">
           {/* الشعار للموبايل (يظهر فقط في الشاشات الصغيرة) */}
-          <Link
-            to="/login"
-            className="text-ink hover:text-burnt transition-colors"
-            aria-label="حسابي"
-          >
-            <User className="w-5 h-5" />
-          </Link>
+          {isAuthenticated ? (
+            <button
+              onClick={() => logout()}
+              className="text-ink hover:text-burnt transition-colors"
+              aria-label="تسجيل الخروج"
+              title="تسجيل الخروج"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="text-ink hover:text-burnt transition-colors"
+              aria-label="حسابي"
+            >
+              <User className="w-5 h-5" />
+            </Link>
+          )}
           <button
             onClick={() => setCartOpen(true)}
             className="relative text-ink hover:text-burnt transition-colors"
