@@ -273,7 +273,13 @@ const ProductsPage = () => {
               )}
 
               {/* Grid */}
-              {filtered.length === 0 ? (
+              {isLoading ? (
+                <div className="flex items-center justify-center py-20">
+                  <Loader2 className="w-8 h-8 animate-spin text-burnt" />
+                </div>
+              ) : isError ? (
+                <p className="text-center text-muted-foreground py-20">تعذّر تحميل المنتجات</p>
+              ) : filtered.length === 0 ? (
                 <div className="text-center py-20 border-2 border-dashed border-border rounded-2xl">
                   <Filter className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
                   <h3 className="font-display font-bold text-xl text-ink mb-2">مفيش منتجات مطابقة</h3>
