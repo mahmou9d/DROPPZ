@@ -1,6 +1,15 @@
 // Lightweight stub used by admin components.
-// Returns the key as-is (no real i18n wired up yet).
+// Returns a Proxy so any nested access (e.g. t.adminui.loading) yields a string.
+const makeProxy = (path: string[] = []): any =>
+  new Proxy(() => path[path.length - 1] ?? "", {
+    get: (_target, prop: string) => {
+      if (prop === Symbol.toPrimitive || prop === "toString" || prop === "valueOf") {
+        return () => path[path.length - 1] ?? "";
+      }
+      return makeProxy([...path, String(prop)]);
+    },
+  });
+
 export const useTranslation = () => {
-  const t = (key: string, fallback?: string) => fallback ?? key;
-  return { t };
+  return { t: makeProxy() as any };
 };
