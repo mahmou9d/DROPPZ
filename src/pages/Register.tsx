@@ -153,6 +153,8 @@ const Register = () => {
               id="email"
               type="email"
               placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="h-12 pr-10"
               required
             />
@@ -169,6 +171,8 @@ const Register = () => {
               id="phone"
               type="tel"
               placeholder="01xxxxxxxxx"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               className="h-12 pr-10"
               required
             />
@@ -240,10 +244,10 @@ const Register = () => {
 
         <Button
           type="submit"
-          disabled={loading}
+          disabled={isPending}
           className="w-full h-12 bg-ink text-cream hover:bg-ink/90 font-bold text-base"
         >
-          {loading ? "جاري إنشاء الحساب..." : "إنشاء حسابي"}
+          {isPending ? "جاري إنشاء الحساب..." : "إنشاء حسابي"}
         </Button>
 
         <Link
