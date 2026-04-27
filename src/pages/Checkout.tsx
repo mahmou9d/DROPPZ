@@ -23,6 +23,8 @@ import { cn } from "@/lib/utils";
 import { usePlaceOrder } from "@/hooks/usePayment";
 import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
+import { fbTrack } from "@/lib/fbpixel";
+import { useEffect } from "react";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
