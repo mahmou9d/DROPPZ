@@ -21,8 +21,14 @@ import OverviewPage from "./components/Overviewpage.tsx";
 import CategoriesPage from "./components/Categoriespage.tsx";
 import ProductsPage from "./components/Productspage.tsx";
 import Orderspage from "./components/Orderspage.tsx";
+import { useFacebookPixel } from "./hooks/useFacebookPixel.ts";
 
 const queryClient = new QueryClient();
+
+const PixelTracker = () => {
+  useFacebookPixel();
+  return null;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -31,6 +37,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <PixelTracker />
           <CartDrawer />
           <Routes>
             <Route path="/" element={<Index />} />
