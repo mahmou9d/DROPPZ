@@ -72,8 +72,8 @@ const ProductDetailPage = () => {
 
   // Sync default size
   useMemo(() => {
-    if (product && !size && product.sizes.length) setSize(product.sizes[0]);
-  }, [product, size]);
+    if (product &&  product.variants.length) setSize(product.variants[0].volume);
+  }, [product]);
 
   if (isLoading) {
     return (
@@ -91,16 +91,16 @@ const ProductDetailPage = () => {
   const discount = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
-
+  
   const handleAdd = () => {
     if (!product.inStock) return;
-    addItem(product, size || product.sizes[0], qty);
+    addItem(product, String(product.variants[0].id), qty);
     setCartOpen(true);
   };
 
   const handleBuyNow = () => {
     if (!product.inStock) return;
-    addItem(product, size || product.sizes[0], qty);
+    addItem(product, String(product.variants[0].id), qty);
     navigate("/checkout");
   };
 

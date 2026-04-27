@@ -10,15 +10,7 @@ type CardProduct = Product & { apiId?: number; variants?: any[] };
 const ProductCard = ({ product }: { product: CardProduct }) => {
   const { addItem, setOpen } = useCart();
 
-  const handleAdd = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!product.inStock) {
-      toast({ title: "نفذت الكمية", variant: "destructive" });
-      return;
-    }
-    addItem(product, product.sizes[0], 1);
-    setOpen(true);
-  };
+
   return (
     <Link to={`/products/${product.id}`} className="group relative block">
       <div className="relative overflow-hidden rounded-2xl bg-sand aspect-[4/5] mb-4 shadow-soft">
@@ -36,11 +28,11 @@ const ProductCard = ({ product }: { product: CardProduct }) => {
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <button
-          onClick={handleAdd}
+          
           className="absolute bottom-3 left-3 right-3 bg-ink text-cream py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 translate-y-16 group-hover:translate-y-0 transition-transform duration-500 shadow-elegant hover:bg-burnt"
         >
+عرض التفاصيل
           <ShoppingBag className="w-4 h-4" />
-          أضف للسلة
         </button>
       </div>
 
