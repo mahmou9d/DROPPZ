@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -24,7 +24,6 @@ import { usePlaceOrder } from "@/hooks/usePayment";
 import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
-import { useEffect } from "react";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
