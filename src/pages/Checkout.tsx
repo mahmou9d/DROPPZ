@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { usePlaceOrder } from "@/hooks/usePayment";
 import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
+import { fbTrack } from "@/lib/fbpixel";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
@@ -48,6 +49,22 @@ const Checkout = () => {
   const { mutateAsync: placeOrder } = usePlaceOrder();
 
   const [payment, setPayment] = useState<Payment>("cod");
+
+  useEffect(() => {
+    if (items.length > 0) {
+      fbTrack("InitiateCheckout", {
+        content_ids: items.map((i) => String(i.productId)),
+        contents: items.map((i) => ({
+          id: String(i.productId),
+          quantity: i.qty,
+        })),
+        num_items: items.reduce((s, i) => s + i.qty, 0),
+        value: subtotal,
+        currency: "EGP",
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [coupon, setCoupon] = useState("");
   const [discount, setDiscount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -143,6 +160,17 @@ const Checkout = () => {
       });
 
       clear();
+      fbTrack("Purchase", {
+        content_ids: items.map((i) => String(i.productId)),
+        contents: items.map((i) => ({
+          id: String(i.productId),
+          quantity: i.qty,
+        })),
+        num_items: items.reduce((s, i) => s + i.qty, 0),
+        value: subtotal,
+        currency: "EGP",
+        order_id: res?.order_id,
+      });
       toast({
         title: "تم تأكيد الطلب 🎉",
         description: res?.message || `طلبك رقم #${res?.order_id || ""} اتسجّل`,

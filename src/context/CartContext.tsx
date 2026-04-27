@@ -12,6 +12,7 @@ import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { variantIdForSize } from "@/lib/adaptProduct";
 import { toast } from "@/hooks/use-toast";
+import { fbTrack } from "@/lib/fbpixel";
 
 export type CartItem = {
   id: string; // unique line id productId|size
@@ -138,6 +139,15 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     toast({
       title: "تمت الإضافة للسلة ✓",
       description: `${product.name} — مقاس ${size} × ${qty}`,
+    });
+
+    fbTrack("AddToCart", {
+      content_ids: [String(product.id)],
+      content_name: product.name,
+      content_type: "product",
+      value: Number(product.price) * qty,
+      currency: "EGP",
+      contents: [{ id: String(product.id), quantity: qty }],
     });
 
     // Sync with backend (best-effort) when logged in and we have a variant id
