@@ -524,8 +524,9 @@ const ProductDetailPage = () => {
    const { setCartOpen } = useCats();
 const { mutate: addToCart } = useAddToCart();
   const relatedProducts = useMemo(() => {
-    if (!product || !allData) return [];
-    return allData.products.filter((p) => p.id !== productId).slice(0, 4);
+    if (!product) return [];
+    const list = Array.isArray(allData?.products) ? allData!.products : [];
+    return list.filter((p) => p.id !== productId).slice(0, 4);
   }, [allData, product, productId]);
 
   const [qty, setQty] = useState(1);
