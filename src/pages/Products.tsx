@@ -195,7 +195,7 @@ const ProductsPage = () => {
 }
 
   const sorted = useMemo(() => {
-    const list =  apiData?.products;
+    const list = Array.isArray(apiData?.products) ? apiData!.products : [];
     return applySort(list, sort);
   }, [apiData?.products, sort]);
 
