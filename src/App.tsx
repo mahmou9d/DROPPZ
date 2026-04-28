@@ -13,7 +13,6 @@ import Shipping from "./pages/Shipping.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import CartDrawer from "./components/CartDrawer.tsx";
-import { CartProvider } from "./context/CartContext.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import AdminLayout from "./components/Adminlayout.tsx";
 import { ProtectedRoute } from "./lib/ProtectedRoute.tsx";
@@ -22,6 +21,7 @@ import CategoriesPage from "./components/Categoriespage.tsx";
 import ProductsPage from "./components/Productspage.tsx";
 import Orderspage from "./components/Orderspage.tsx";
 import { useFacebookPixel } from "./hooks/useFacebookPixel.ts";
+import { CatsProvider } from "./lib/CatsContext.tsx";
 
 const queryClient = new QueryClient();
 
@@ -33,7 +33,7 @@ const PixelTracker = () => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <CartProvider>
+      <CatsProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -93,7 +93,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-      </CartProvider>
+      </CatsProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

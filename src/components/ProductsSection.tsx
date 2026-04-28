@@ -2,11 +2,10 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import ProductCard from "./ProductCard";
 import { Link } from "react-router-dom";
 import { useGetProducts } from "@/hooks/useProducts";
-import { adaptProduct } from "@/lib/adaptProduct";
 
 const ProductsSection = () => {
   const { data, isLoading, isError } = useGetProducts({ page: 1 });
-  const items = (data?.products || []).slice(0, 4).map(adaptProduct);
+  const items = (data?.products || []).slice(0, 8)
 
   return (
     <section id="products" className="py-16 md:py-24 bg-background">
@@ -23,7 +22,11 @@ const ProductsSection = () => {
               اختياراتنا الأكثر طلباً من العملاء. خامة ممتازة وتصاميم مميزة.
             </p>
           </div>
-          <Link to="/products" className="group inline-flex items-center gap-2 text-ink font-bold border-b-2 border-ink pb-1 hover:text-burnt hover:border-burnt transition-colors">
+          <Link
+            to="/products"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="group inline-flex items-center gap-2 text-ink font-bold border-b-2 border-ink pb-1 hover:text-burnt hover:border-burnt transition-colors"
+          >
             عرض كل المنتجات
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           </Link>
@@ -42,7 +45,7 @@ const ProductsSection = () => {
         )}
 
         {!isLoading && !isError && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
             {items.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

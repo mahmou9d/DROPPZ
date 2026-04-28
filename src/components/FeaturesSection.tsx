@@ -23,7 +23,7 @@ const features = [
     num: "100",
     unit: "%",
     unitColor: "inherit",
-    label: "قطن هيفي",
+    label: "قطن طبيعي",
     title: "ضمان الجودة",
     desc: "خامة ما بتبهتش وما بتتمدش، بتفضل زيها بعد مية غسلة",
     dark: false,
@@ -79,7 +79,7 @@ const features = [
 const FeaturesSection = () => {
   return (
     <section className="bg-[#F5F0EB] px-6 py-12" dir="rtl">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         {features.map((f, i) => (
           <div
             key={i}
@@ -110,7 +110,7 @@ const FeaturesSection = () => {
             >
               {f.num}
               <span
-                className={`${f.unitSize ?? "text-2xl"} font-bold tracking-normal`}
+                className={`${f.unitSize ?? "text-3xl"} ml-1 font-bold tracking-normal`}
                 style={{
                   color:
                     f.unitColor === "inherit"

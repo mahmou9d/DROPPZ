@@ -17,13 +17,13 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCart } from "@/context/CartContext";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { usePlaceOrder } from "@/hooks/usePayment";
 import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
+import { useAddToCart, useGetCartItems } from "@/hooks/useCart";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
@@ -44,21 +44,26 @@ const cities = [
 type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
-  const { items, getProduct, subtotal, clear } = useCart();
+  const { mutate: addToCart } = useAddToCart();
+  const { data: items = [] } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
 
   const [payment, setPayment] = useState<Payment>("cod");
-
+const subtotal = useMemo(() => {
+    return items.reduce((sum, item) => {
+      return sum + Number(item.price) * item.quantity;
+    }, 0);
+  }, [items]);
   useEffect(() => {
     if (items.length > 0) {
       fbTrack("InitiateCheckout", {
-        content_ids: items.map((i) => String(i.productId)),
+        content_ids: items.map((i) => String(i.id)),
         contents: items.map((i) => ({
-          id: String(i.productId),
-          quantity: i.qty,
+          id: String(i.id),
+          quantity: i.quantity,
         })),
-        num_items: items.reduce((s, i) => s + i.qty, 0),
+        num_items: items.reduce((s, i) => s + i.quantity, 0),
         value: subtotal,
         currency: "EGP",
       });
@@ -129,11 +134,11 @@ const Checkout = () => {
       if (!isLoggedIn) {
         // For guests, ensure server cart is in sync via device id
         for (const it of items) {
-          if (it.variantId) {
+          if (it.variant.id) {
             try {
               await cartAPI.addToCart({
-                variant_id: it.variantId,
-                quantity: it.qty,
+                variant_id: it.variant.id,
+                quantity: it.quantity,
               });
             } catch {
               // ignore
@@ -159,14 +164,14 @@ const Checkout = () => {
         governorate_id: form.city,
       });
 
-      clear();
+      // clear();
       fbTrack("Purchase", {
-        content_ids: items.map((i) => String(i.productId)),
+        content_ids: items.map((i) => String(i.product_id)),
         contents: items.map((i) => ({
-          id: String(i.productId),
-          quantity: i.qty,
+          id: String(i.product_id),
+          quantity: i.quantity,
         })),
-        num_items: items.reduce((s, i) => s + i.qty, 0),
+        num_items: items.reduce((s, i) => s + i.quantity, 0),
         value: subtotal,
         currency: "EGP",
         order_id: res?.order_id,
@@ -442,30 +447,32 @@ const Checkout = () => {
 
               <ul className="space-y-4 max-h-72 overflow-y-auto pl-1 -ml-1">
                 {items.map((item) => {
-                  const p = getProduct(item.productId);
-                  if (!p) return null;
+                  const image = item.variant.images[0];
+
+                  const src = typeof image === "string" ? image : image?.url;
                   return (
                     <li key={item.id} className="flex gap-3">
                       <div className="relative w-16 h-20 rounded-lg overflow-hidden bg-sand shrink-0">
                         <img
-                          src={p.image}
-                          alt={p.name}
+                          src={src}
+                          alt={item.name}
                           className="w-full h-full object-cover"
                         />
                         <span className="absolute -top-1.5 -left-1.5 bg-ink text-cream text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">
-                          {item.qty}
+                          {item.quantity}
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-xs text-ink leading-tight line-clamp-2">
-                          {p.name}
+                          {item.name}
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {p.color} · مقاس {item.size}
+                          {/* {item.variant.color} */}
+                           · مقاس {item.variant.volume}
                         </p>
                       </div>
                       <span className="font-bold text-sm text-ink whitespace-nowrap">
-                        {p.price * item.qty} ج.م
+                        {Number(item.price) * item.quantity} ج.م
                       </span>
                     </li>
                   );

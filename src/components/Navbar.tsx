@@ -2,8 +2,10 @@ import { cn } from "@/lib/utils";
 import { ShoppingBag, Menu, User, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
-import { useCart } from "@/context/CartContext";
+
 import { useAuth } from "@/hooks/useAuth";
+import { useCats } from "@/lib/CatsContext";
+import { useGetCartItems } from "@/hooks/useCart";
 
 
 const navItems = [
@@ -12,11 +14,32 @@ const navItems = [
   { to: "/about", label: "من نحن" },
 ];
 
+export const DashboardIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="3" width="7" height="7" />
+    <rect x="14" y="3" width="7" height="7" />
+    <rect x="14" y="14" width="7" height="7" />
+    <rect x="3" y="14" width="7" height="7" />
+  </svg>
+);
 
 const Navbar = () => {
    const [open, setOpen] = useState(false);
-   const { count, setOpen: setCartOpen } = useCart();
+  //  const { count, setOpen: setCartOpen } = useCart();
+   const { setCartOpen } = useCats();
+   const { data: items = [] } = useGetCartItems();
+
    const { isAuthenticated, logout } = useAuth();
+   const count = items.reduce((acc, item) => acc + item.quantity, 0);
   return (
     <header className="sticky top-0 z-50 bg-cream/80 backdrop-blur-lg border-b border-border/50">
       <div className="container flex items-center justify-between h-16 md:h-20">
@@ -62,7 +85,7 @@ const Navbar = () => {
           <img src="/logo1.png" alt="Logo" width={120} height={30} />
         </a>
         {/* الجزء الأيمن: السلة (مساحة مرنة ومحاذاة لليسار/النهاية) */}
-        <div className="md:flex-1 flex items-center justify-end gap-5 md:gap-4">
+        <div className="md:flex-1 flex items-center justify-end gap-5 md:gap-6">
           {/* الشعار للموبايل (يظهر فقط في الشاشات الصغيرة) */}
           {isAuthenticated ? (
             <button
@@ -80,6 +103,15 @@ const Navbar = () => {
               aria-label="حسابي"
             >
               <User className="w-5 h-5" />
+            </Link>
+          )}
+          {localStorage.getItem("role")&&(
+            <Link
+              to="/admin"
+              className="text-ink hover:text-burnt transition-colors"
+              aria-label="حسابي"
+            >
+              <DashboardIcon/>
             </Link>
           )}
           <button
@@ -117,13 +149,7 @@ const Navbar = () => {
                 {item.label}
               </NavLink>
             ))}
-            <Link
-              to="/login"
-              onClick={() => setOpen(false)}
-              className="py-3 px-3 rounded-lg font-semibold text-burnt hover:bg-sand"
-            >
-              تسجيل الدخول
-            </Link>
+            
           </nav>
         </div>
       )}
