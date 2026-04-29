@@ -23,7 +23,7 @@ import { usePlaceOrder } from "@/hooks/usePayment";
 import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
-import { useAddToCart, useGetCartItems } from "@/hooks/useCart";
+import { useGetCartItems } from "@/hooks/useCart";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
@@ -44,7 +44,7 @@ const cities = [
 type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
-  const { mutate: addToCart } = useAddToCart();
+  // const { mutate: addToCart } = useAddToCart();
   const { data: items = [] } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
@@ -489,7 +489,7 @@ const subtotal = useMemo(() => {
                   <input
                     value={coupon}
                     onChange={(e) => setCoupon(e.target.value)}
-                    placeholder="BLVCK10"
+                    placeholder="DROPPZ0"
                     className="flex-1 h-11 px-3 rounded-lg border border-border bg-background text-sm font-semibold focus:outline-none focus:border-ink uppercase"
                   />
                   <button

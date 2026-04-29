@@ -483,7 +483,13 @@ const ProductDetailPage = () => {
     const vid = selectedVariant.id;
     setAddingVariantId(vid);
     setAddedVariantId(null);
-    addToCart({ variant_id: vid, quantity: qty });
+    addToCart({ variant_id: vid, quantity: qty },{
+      onSuccess: () => {
+      toast({ title: "تمت الإضافة للسلة!" });
+    },onError: (err) => { 
+      console.log(err)
+           toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
+  }});
     setCartOpen(true);
     setTimeout(() => {
       setAddingVariantId(null);
@@ -496,6 +502,8 @@ const ProductDetailPage = () => {
     if (!product || !selectedVariant) return;
     addToCart({ variant_id: selectedVariant.id, quantity: qty });
     navigate("/checkout");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+
   };
 
   if (isLoading)

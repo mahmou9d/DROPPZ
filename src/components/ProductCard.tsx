@@ -7,7 +7,11 @@ const ProductCard = ({ product }: { product: Product }) => {
   // const { addItem, setOpen } = useCart();
 
   return (
-    <Link to={`/products/${product.id}`} className="group relative block">
+    <Link
+      to={`/products/${product.id}`}
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      className="group relative block"
+    >
       <div className="relative overflow-hidden rounded-2xl bg-sand aspect-[4/5] mb-4 shadow-soft">
         {product.is_bestseller && (
           <span className="absolute top-3 right-3 z-10 bg-ink text-cream text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full">
@@ -47,7 +51,7 @@ const ProductCard = ({ product }: { product: Product }) => {
           <span className="font-display font-black text-xl text-ink">
             {product.lowest_price} <span className="text-xl">ج.م</span>
           </span>
-          {product.highest_price!==product.lowest_price && (
+          {product.highest_price !== product.lowest_price && (
             <span className="text-xl text-muted-foreground line-through">
               {product.highest_price}
               <span className="text-xl">ج.م</span>
