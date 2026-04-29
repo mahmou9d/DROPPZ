@@ -2,7 +2,12 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { paymentAPI } from "../api/paymentApi";
-import { CheckoutFormData, ErrorResponse, PaymentPayload, PayPalCapture } from "@/type/type";
+import {
+  CheckoutFormData,
+  ErrorResponse,
+  PaymentPayload,
+  PayPalCapture,
+} from "@/type/type";
 import { AxiosError } from "axios";
 
 export const usePaymentPaymob = () => {
@@ -90,3 +95,27 @@ export const useCapturePayPalOrder = () => {
     },
   });
 };
+// export const useCreateBostaShipment = () => {
+//   return useMutation({
+//     mutationFn: (orderId: number) => paymentAPI.createBostaShipment(orderId),
+//     onSuccess: (data: ShippingResponse) => {
+//       // يمكنك هنا إظهار رسالة نجاح أو تحديث حالة الطلب في الواجهة
+//       // console.log("Bosta Shipment Created:", data.trackingNumber);
+//     },
+//     onError: (error: AxiosError<ErrorResponse>) => {
+//       // console.error("Bosta Shipment Creation Failed:", error);
+//     },
+//   });
+// };
+// export const useTrackBostaShipment = (trackingNumber: string) => {
+//   return useQuery({
+//     queryKey: ["trackShipment", trackingNumber],
+//     queryFn: () => paymentAPI.trackBostaShipment(trackingNumber),
+//     // لا تقم بطلب البيانات إلا إذا كان رقم التتبع موجوداً فعلياً
+//     enabled: !!trackingNumber,
+//     // يفضل تقليل الـ staleTime لأن حالة الشحن قد تتغير
+//     staleTime: 5 * 60 * 1000,
+//     // إعادة المحاولة في حالة الفشل (مثلاً لو السيرفر وقع)
+//     retry: 1,
+//   });
+// };

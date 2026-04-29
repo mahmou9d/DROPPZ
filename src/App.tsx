@@ -24,6 +24,7 @@ import { useFacebookPixel } from "./hooks/useFacebookPixel.ts";
 import { CatsProvider } from "./lib/CatsContext.tsx";
 import { ResetPassword } from "./pages/ResetPassword.tsx";
 import { ForgotPassword } from "./pages/ForgotPassword.tsx";
+import OrderHistory from "./pages/OrderHistory.tsx";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/order-history" element={<OrderHistory />} />
             <Route
               path="/admin"
               element={

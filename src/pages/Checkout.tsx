@@ -20,10 +20,10 @@ import Footer from "@/components/Footer";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { usePlaceOrder } from "@/hooks/usePayment";
-import { cartAPI } from "@/api/cartApi";
+// import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
-import { useGetCartItems } from "@/hooks/useCart";
+import { useAddToCart, useGetCartItems } from "@/hooks/useCart";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
@@ -44,7 +44,8 @@ const cities = [
 type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
-  // const { mutate: addToCart } = useAddToCart();
+  // const { mutateAsync: createBostaShipment } = useCreateBostaShipment();
+  const { mutate: addToCart } = useAddToCart();
   const { data: items = [] } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
@@ -136,7 +137,7 @@ const subtotal = useMemo(() => {
         for (const it of items) {
           if (it.variant.id) {
             try {
-              await cartAPI.addToCart({
+              await addToCart({
                 variant_id: it.variant.id,
                 quantity: it.quantity,
               });
@@ -163,7 +164,15 @@ const subtotal = useMemo(() => {
         payment_method: paymentMap[payment],
         governorate_id: form.city,
       });
-
+// let bostaData = null;
+// if (res?.order_id) {
+//   try {
+//     bostaData = await createBostaShipment(res.order_id);
+//   } catch (bostaErr) {
+//     console.error("فشل إنشاء شحنة بوسطة، لكن الطلب تم تسجيله:", bostaErr);
+//     // لا توقف العملية هنا، حتى لا يضيع الطلب على العميل
+//   }
+// }
       // clear();
       fbTrack("Purchase", {
         content_ids: items.map((i) => String(i.product_id)),
@@ -176,10 +185,12 @@ const subtotal = useMemo(() => {
         currency: "EGP",
         order_id: res?.order_id,
       });
-      toast({
-        title: "تم تأكيد الطلب 🎉",
-        description: res?.message || `طلبك رقم #${res?.order_id || ""} اتسجّل`,
-      });
+// toast({
+//   title: "تم تأكيد الطلب 🎉",
+//   description: bostaData?.trackingNumber
+//     ? `طلبك رقم #${res?.order_id} مسجل برقم تتبع بوسطة: ${bostaData.trackingNumber}`
+//     : `طلبك رقم #${res?.order_id} اتسجّل بنجاح`,
+// });
       navigate("/");
     } catch (err: any) {
       const msg =
