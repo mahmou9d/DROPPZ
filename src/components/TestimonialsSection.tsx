@@ -105,21 +105,21 @@ const TestimonialsSection = () => {
         <div className="mt-14 flex flex-wrap items-center justify-center gap-8 md:gap-12 text-center">
           <div>
             <p className="font-display font-black text-3xl md:text-4xl text-ink">
-              4.9<span className="text-burnt">/5</span>
+              4.7<span className="text-burnt">/5</span>
             </p>
             <p className="text-xs text-muted-foreground mt-1">متوسط التقييم</p>
           </div>
           <div className="w-px h-12 bg-border" />
           <div>
             <p className="font-display font-black text-3xl md:text-4xl text-ink">
-              +2,500
+              +50
             </p>
             <p className="text-xs text-muted-foreground mt-1">عميل سعيد</p>
           </div>
           <div className="w-px h-12 bg-border" />
           <div>
             <p className="font-display font-black text-3xl md:text-4xl text-ink">
-              98<span className="text-burnt">%</span>
+              100<span className="text-burnt">%</span>
             </p>
             <p className="text-xs text-muted-foreground mt-1">نسبة الرضا</p>
           </div>
