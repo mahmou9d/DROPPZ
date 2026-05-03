@@ -126,7 +126,7 @@ const FeaturesSection = () => {
 
             {/* Label */}
             <div
-              className="text-sm font-bold tracking-[1.5px] uppercase mb-0"
+              className="text-sm font-bold uppercase mb-0"
               style={{ color: f.dark ? "#666" : "#aaa" }}
             >
               {f.label}
