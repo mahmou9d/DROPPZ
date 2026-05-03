@@ -68,7 +68,7 @@ const CtaSection = () => {
             <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-ink/30 to-transparent z-10 pointer-events-none lg:hidden" />
 
             <img
-              src="/public/Gemini_Generated_Image_ovyphkovyphkovyp (1).png"
+              src="/Gemini_Generated_Image_ovyphkovyphkovyp (1).png"
               alt="ملابس المجموعة الجديدة"
               className="h-full w-full object-cover object-center"
             />
