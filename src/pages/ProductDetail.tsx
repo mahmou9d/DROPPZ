@@ -505,7 +505,22 @@ const ProductDetailPage = () => {
                     window.scrollTo({ top: 0, behavior: "smooth" });
 
   };
+const handleShare = async () => {
+  const url = window.location.href;
 
+  if (navigator.share) {
+    // موبايل (Native Share)
+    await navigator.share({
+      title: product.name,
+      text: "شوف المنتج ده",
+      url: url,
+    });
+  } else {
+    // Desktop (copy link)
+    await navigator.clipboard.writeText(url);
+    alert("تم نسخ اللينك");
+  }
+};
   if (isLoading)
     return (
       <div className="min-h-screen bg-background">
@@ -560,9 +575,9 @@ const ProductDetailPage = () => {
       <Navbar />
 
       <section className="w-full pb-24">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 md:pt-12">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-10 pt-8">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-8">
+          <nav className="flex items-center gap-2 text-sm font-semibold text-muted-foreground mb-8">
             <Link
               to="/"
               className="flex items-center gap-1 hover:text-burnt transition-colors"
@@ -666,9 +681,7 @@ const ProductDetailPage = () => {
 
               {/* Variants */}
               <div className="mb-2">
-                <p className="text-sm font-bold text-foreground mb-3">
-                  المقاس
-                </p>
+                <p className="text-sm font-bold text-foreground mb-3">المقاس</p>
                 <div className="flex flex-wrap gap-2">
                   {product?.variants?.map((v: any) => {
                     const isSelected = selectedVariant?.id === v.id;
@@ -707,9 +720,7 @@ const ProductDetailPage = () => {
 
               {/* Quantity */}
               <div className="mb-5">
-                <p className="text-sm font-bold text-foreground mb-3">
-                  الكمية
-                </p>
+                <p className="text-sm font-bold text-foreground mb-3">الكمية</p>
                 <div className="inline-flex rounded-xl items-center border-2 border-border overflow-hidden">
                   <button
                     className="w-11 h-11 text-xl font-black text-foreground hover:bg-sand transition-colors"
@@ -767,28 +778,29 @@ const ProductDetailPage = () => {
                     }
                   `}
                 >
-                  اشترِ الآن
+                  اشتري الآن
                 </button>
               </div>
 
               {/* Perks */}
               <div className="grid grid-cols-3 gap-3 pt-6 border-t border-border">
                 {[
-                  { icon: Truck, label: "شحن مجاني", sub: "فوق 500 ج.م" },
+                  // { icon: Truck, label: "شحن مجاني", sub: "فوق 500 ج.م" },
                   { icon: RefreshCw, label: "استبدال", sub: "خلال 14 يوم" },
                   { icon: ShieldCheck, label: "دفع آمن", sub: "100%" },
                 ].map((p) => (
                   <div key={p.label} className="text-center">
                     <p.icon className="w-5 h-5 text-burnt mx-auto mb-2" />
                     <p className="font-bold text-xs text-ink">{p.label}</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {p.sub}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{p.sub}</p>
                   </div>
                 ))}
               </div>
 
-              <button className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-ink transition-colors w-fit">
+              <button
+                onClick={handleShare}
+                className="mt-10 inline-flex items-center gap-2 text-xl font-semibold text-muted-foreground hover:text-ink transition-colors w-fit"
+              >
                 <Share2 className="w-4 h-4" />
                 شارك المنتج
               </button>
