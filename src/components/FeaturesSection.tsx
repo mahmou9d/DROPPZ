@@ -126,7 +126,7 @@ const FeaturesSection = () => {
 
             {/* Label */}
             <div
-              className="text-[11px] font-bold tracking-[1.5px] uppercase mb-0"
+              className="text-sm font-bold tracking-[1.5px] uppercase mb-0"
               style={{ color: f.dark ? "#666" : "#aaa" }}
             >
               {f.label}
@@ -141,7 +141,7 @@ const FeaturesSection = () => {
             </div>
 
             {/* Desc */}
-            <div className="text-[12.5px] leading-relaxed text-[#888]">
+            <div className="text-sm leading-relaxed text-[#888]">
               {f.desc}
             </div>
           </div>

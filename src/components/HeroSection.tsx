@@ -20,7 +20,7 @@ const HeroSection = () => {
               <span className="relative inline-block text-burnt">
                 زي
                 <svg
-                  className="absolute -bottom-2 left-0 w-full"
+                  className="absolute -bottom-[1.3rem] left-0 w-full h-[15px]"
                   viewBox="0 0 100 8"
                   preserveAspectRatio="none"
                 >
@@ -73,7 +73,7 @@ const HeroSection = () => {
 
             {/* Floating price card */}
             <div className="absolute -bottom-6 -left-4 md:-left-8 bg-cream rounded-2xl p-4 shadow-elegant border border-border/50 animate-float-slow">
-              <p className="text-[10px] text-muted-foreground uppercase mb-1">
+              <p className="text-sm text-muted-foreground uppercase mb-1">
                 يبدأ من
               </p>
               <p className="font-display font-black text-3xl text-ink leading-none">
@@ -84,7 +84,7 @@ const HeroSection = () => {
             {/* Floating badge */}
             <div className="absolute -top-4 -right-4 md:-right-6 bg-burnt text-cream rounded-full w-24 h-24 flex flex-col items-center justify-center font-display font-black shadow-burnt animate-pulse-glow rotate-12">
               <span className="text-2xl leading-none">30%</span>
-              <span className="text-[10px] mt-1 ">خصم</span>
+              <span className="text-sm mt-1 ">خصم</span>
             </div>
           </div>
         </div>
