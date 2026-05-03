@@ -6,7 +6,7 @@ const WhatsAppIcon = ({ className = "" }: { className?: string }) => (
 
 
 
-const WHATSAPP_NUMBER = "201000000000"; // غيّر الرقم لرقمك
+const WHATSAPP_NUMBER = "201009014597"; // غيّر الرقم لرقمك
 const MESSAGE = "السلام عليكم، عايز أستفسر عن منتج 👋";
 
 const WhatsAppButton = () => {
@@ -18,7 +18,7 @@ const WhatsAppButton = () => {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="تواصل عبر واتساب"
-      className="fixed bottom-5 right-5 z-[60] group"
+      className="fixed bottom-12 right-5 z-[60] group"
     >
       <span className="absolute inset-0 rounded-full bg-[#25D366]/40 animate-ping" />
       <span className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-elegant ring-4 ring-white/40 transition-transform duration-200 group-hover:scale-110 group-active:scale-95">

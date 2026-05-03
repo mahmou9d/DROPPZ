@@ -58,12 +58,12 @@ const About = () => {
         <div className="grid md:grid-cols-2 gap-16 items-center max-w-5xl mx-auto">
           <div>
             {/* Eyebrow */}
-            <span className="text-burnt font-bold text-xs tracking-[0.2em] uppercase mb-4 block">
+            <span className="text-burnt font-bold text-sm uppercase mb-4 block">
               قصتنا
             </span>
 
             {/* Headline — أكبر وأوضح */}
-            <h2 className="font-display font-black text-5xl md:text-6xl text-ink mb-8 leading-[1.1]">
+            <h2 className="font-display font-black text-5xl md:text-6xl text-ink mb-8 leading-[1.4]">
               متجر بدأ صغيراً
               <br />
               <span className="text-burnt">وخدم أكثر من 50 </span> عميل.
@@ -112,7 +112,7 @@ const About = () => {
         <div className="container">
           {/* Section header */}
           <div className="text-center mb-16 max-w-2xl mx-auto">
-            <span className="text-burnt font-bold text-xs tracking-[0.2em] uppercase mb-4 block">
+            <span className="text-burnt font-bold text-sm uppercase mb-4 block">
               قيمنا
             </span>
             <h2 className="font-display font-black text-4xl md:text-5xl text-ink leading-tight">

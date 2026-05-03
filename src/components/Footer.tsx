@@ -72,7 +72,7 @@ const Footer = () => {
           ))}
         </div>
 
-        <div className="border-t border-cream/10 pt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
+        <div className="border-t border-cream/10 pt-6 flex flex-wrap items-center justify-center md:justify-between gap-4 text-sm">
           <p>© {new Date().getFullYear()} DROPPZ جميع الحقوق محفوظة.</p>
           <div className="flex items-center gap-3">
             {[

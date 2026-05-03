@@ -27,7 +27,7 @@ const CtaSection = () => {
 
             {/* Headline */}
             <div>
-              <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-burnt/70">
+              <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-burnt/70">
                 عرض خاص · مجموعة الصيف
               </p>
               <h2 className="font-display font-black text-5xl md:text-6xl xl:text-7xl text-cream leading-[1.0] text-balance">
