@@ -229,9 +229,9 @@ function getSortOptions(t?: SortTranslations) {
       <Navbar />
       <main>
         {/* Page Header */}
-        <section className="bg-gradient-hero bg-grain border-b border-border/50">
-          <div className="container py-12 md:py-16">
-            <nav className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-5">
+        <section className="bg-gradient-hero bg-grain">
+          <div className="container py-6">
+            <nav className="flex items-center gap-2 text-sm font-semibold text-muted-foreground mb-5">
               <Link
                 to="/"
                 className="flex items-center gap-1 hover:text-burnt transition-colors"
@@ -243,7 +243,7 @@ function getSortOptions(t?: SortTranslations) {
               <span className="text-ink">المنتجات</span>
             </nav>
             <div>
-              <span className="inline-block bg-ink text-cream text-[10px] font-bold uppercase px-3 py-1.5 rounded-full mb-3">
+              <span className="inline-block bg-ink text-cream text-xs font-bold uppercase px-3 py-1.5 rounded-full mb-3">
                 {sorted.length} منتج
               </span>
               <h1 className="font-display font-black text-4xl md:text-6xl text-ink leading-tight">
@@ -258,7 +258,7 @@ function getSortOptions(t?: SortTranslations) {
         </section>
 
         {/* Filter / Sort Bar */}
-        <section className="container py-10 md:py-14">
+        <section className="container pb-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10 py-6 border-y border-border">
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-4 sm:gap-5">

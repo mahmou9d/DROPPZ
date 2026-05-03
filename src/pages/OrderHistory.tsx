@@ -223,15 +223,15 @@ export default function OrderHistoryPage() {
       {/* Top bar */}
       <header className="sticky top-0 z-20 bg-cream/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link to="/" className="font-display font-black text-xl text-ink">
+          <Link to="/" className="font-display font-black text-4xl text-ink">
             DROPPZ
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-ink transition-colors"
+            className="inline-flex items-center gap-1.5 text-lg font-semibold text-muted-foreground hover:text-ink transition-colors"
           >
             الرئيسية
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
       </header>

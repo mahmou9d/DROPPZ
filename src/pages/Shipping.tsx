@@ -15,9 +15,8 @@ import PageHero from "@/components/PageHero";
 
 const cities = [
   { name: "القاهرة الكبرى", days: "1-2 يوم", price: "50 ج" },
-  { name: "الإسكندرية والدلتا", days: "2-3 أيام", price: "65 ج" },
-  { name: "الصعيد", days: "3-4 أيام", price: "75 ج" },
-  { name: "المحافظات الحدودية", days: "4-6 أيام", price: "90 ج" },
+  { name: "الإسكندرية والدلتا", days: "4-5 أيام", price: "70 ج" },
+  { name: "الصعيد", days: "4-5 أيام", price: "80 ج" },
 ];
 
 const steps = [
@@ -58,11 +57,11 @@ const Shipping = () => {
       <section className="container -mt-10 relative z-20">
         <div className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
           {[
-            {
-              icon: Truck,
-              title: "شحن مجاني",
-              desc: "لطلبات أكتر من 500 جنيه",
-            },
+            // {
+            //   icon: Truck,
+            //   title: "شحن مجاني",
+            //   desc: "لطلبات أكتر من 500 جنيه",
+            // },
             {
               icon: RefreshCw,
               title: "إرجاع 14 يوم",

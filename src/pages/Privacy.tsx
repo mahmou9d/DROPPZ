@@ -16,7 +16,7 @@ const sections = [
     title: "1. البيانات اللي بنجمعها",
     body: [
       "الاسم، البريد الإلكتروني، رقم الموبايل، عنوان الشحن — وده عشان نقدر نوصلك طلبك ونتواصل معاك.",
-      "تفاصيل الدفع بتتعالج عن طريق بوابات دفع آمنة، وإحنا مابنخزنش بيانات بطاقتك على سيرفراتنا.",
+      "تفاصيل الدفع بتتعالج عن طريق بوابات دفع آمنة .",
       "بيانات تصفح بسيطة (نوع الجهاز، صفحات شاهدتها) عشان نحسن تجربتك.",
     ],
   },
@@ -36,7 +36,7 @@ const sections = [
     body: [
       "كل البيانات بتتنقل عن طريق اتصال مشفر (HTTPS/SSL).",
       "بنستخدم أعلى معايير الأمان لحماية معلوماتك من الوصول غير المصرح به.",
-      "محدش من خارج فريق BLVCK يقدر يوصل لبياناتك بدون إذن صريح منك.",
+      "محدش من خارج فريق Droppz يقدر يوصل لبياناتك بدون إذن صريح منك.",
     ],
   },
   {
@@ -61,7 +61,6 @@ const sections = [
     title: "6. مشاركة البيانات مع أطراف تالتة",
     body: [
       "بنشارك عنوانك ورقم تليفونك مع شركات الشحن فقط لتوصيل طلبك.",
-      "بنستخدم خدمات تحليلات (زي Google Analytics) بشكل مجهول.",
       "ما بنبيعش بياناتك لأي طرف تالت تحت أي ظرف.",
     ],
   },
@@ -75,7 +74,7 @@ const Privacy = () => {
       <PageHero
         eyebrow="الخصوصية"
         title="خصوصيتك أمانة عندنا"
-        subtitle="إحنا في BLVCK بنحترم خصوصيتك وبنحمي بياناتك بأعلى المعايير. اقرأ السياسة بالكامل عشان تفهم إزاي بنتعامل مع معلوماتك."
+        subtitle="إحنا في Droppz بنحترم خصوصيتك وبنحمي بياناتك بأعلى المعايير. اقرأ السياسة بالكامل عشان تفهم إزاي بنتعامل مع معلوماتك."
       >
         <p className="text-cream/50 text-sm mt-6">آخر تحديث: 24 أبريل 2026</p>
       </PageHero>
@@ -139,11 +138,13 @@ const Privacy = () => {
             فريقنا متاح للرد على أي استفسار خاص ببياناتك أو حقوقك.
           </p>
           <a
-            href="mailto:privacy@droppz.eg"
-            className="inline-flex items-center gap-2 bg-burnt hover:bg-burnt-glow text-cream font-bold px-8 py-3.5 rounded-xl transition-all hover:shadow-burnt"
+            href="https://wa.me/201009014597"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold px-8 py-3.5 rounded-xl transition-all hover:shadow-lg"
           >
             <Mail className="w-4 h-4" />
-            privacy@droppz.eg
+            واتساب
           </a>
         </div>
       </section>
