@@ -13,6 +13,7 @@ import Shipping from "./pages/Shipping.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import CartDrawer from "./components/CartDrawer.tsx";
+import WhatsAppButton from "./components/WhatsAppButton.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import AdminLayout from "./components/Adminlayout.tsx";
 import { ProtectedRoute } from "./lib/ProtectedRoute.tsx";
@@ -42,6 +43,7 @@ const App = () => (
         <BrowserRouter>
           <PixelTracker />
           <CartDrawer />
+          <WhatsAppButton />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/products" element={<Products />} />
