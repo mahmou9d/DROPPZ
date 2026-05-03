@@ -5,8 +5,8 @@ import {
   LayoutDashboard,
   ShoppingCart,
   Package,
-  Image, 
-  Tag, 
+  Image,
+  Tag,
   ShoppingBag,
   Menu,
   X,
@@ -31,32 +31,32 @@ export const SidebarUI = ({
       setSidebarOpen(false);
   };
 
- const menuItems = [
-   {
-     id: "dashboard",
-     icon: LayoutDashboard,
-     label: "لوحة التحكم",
-     href: `/admin`,
-   },
-   {
-     id: "categories",
-     icon: Tag,
-     label: "الفئات",
-     href: `/admin/categories`,
-   },
-   {
-     id: "products",
-     icon: Package,
-     label: "المنتجات",
-     href: `/admin/products`,
-   },
-   {
-     id: "orders",
-     icon: ShoppingCart,
-     label: "الطلبات",
-     href: `/admin/orders`,
-   },
- ];
+  const menuItems = [
+    {
+      id: "dashboard",
+      icon: LayoutDashboard,
+      label: "لوحة التحكم",
+      href: `/admin`,
+    },
+    {
+      id: "categories",
+      icon: Tag,
+      label: "الفئات",
+      href: `/admin/categories`,
+    },
+    {
+      id: "products",
+      icon: Package,
+      label: "المنتجات",
+      href: `/admin/products`,
+    },
+    {
+      id: "orders",
+      icon: ShoppingCart,
+      label: "الطلبات",
+      href: `/admin/orders`,
+    },
+  ];
 
   const SidebarContent = () => (
     <>
@@ -91,15 +91,18 @@ export const SidebarUI = ({
       <nav className="flex-1 p-4 space-y-1.5">
         {menuItems.map((item) => {
           const isActive = location.pathname === item.href;
-console.log(isActive);
+
           return (
             <button
               key={item.id}
               dir="ltr"
               onClick={() => handleMenuClick(item.href)}
-              className={`w-full flex items-center gap-3 px-3.5 py-3.5 rounded-xl relative group transition-all flex-row-reverse text-right 
-                bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-xl shadow-[#fff]/25
-                  `}
+              className={`w-full flex items-center gap-3 px-3.5 py-3.5 rounded-xl relative group transition-all flex-row-reverse text-right
+                ${
+                  isActive
+                    ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-xl shadow-[#fff]/25"
+                    : "text-gray-400 hover:bg-white/5 hover:text-white"
+                }`}
             >
               <item.icon className="w-5 h-5 flex-shrink-0" />
               {sidebarOpen && (
@@ -120,7 +123,7 @@ console.log(isActive);
             <div className="flex-1 min-w-0">
               <p className="text-xs text-gray-500">webvitas</p>
             </div>
-              <ChevronLeft className="w-5 h-5 text-gray-500 group-hover:text-gray-400" />
+            <ChevronLeft className="w-5 h-5 text-gray-500 group-hover:text-gray-400" />
           </div>
         </div>
       )}
@@ -129,14 +132,13 @@ console.log(isActive);
 
   return (
     <>
-      {/* 1. إضافة الـ Overlay للموبايل */}
       <AnimatePresence>
         {sidebarOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSidebarOpen(false)} // هنا السر: عند الضغط يتم الإغلاق
+            onClick={() => setSidebarOpen(false)}
             className="fixed inset-0 bg-black/40 z-40 md:hidden"
           />
         )}
@@ -159,7 +161,6 @@ console.log(isActive);
         )}
       </AnimatePresence>
 
-      {/* Sidebar الخاص بـ Desktop يبقى كما هو */}
       <motion.aside
         animate={{ width: sidebarOpen ? "280px" : "80px" }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
