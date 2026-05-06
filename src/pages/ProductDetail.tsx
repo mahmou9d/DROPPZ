@@ -495,8 +495,8 @@ const ProductDetailPage = () => {
   useEffect(() => {
     if (!variants.length) return;
     const first = variants[0];
-    setSelectedColor((c) => c ?? (first.color ?? "").trim() || null);
-    setSelectedSize((s) => s ?? (first.volume ?? "").trim() || null);
+    setSelectedColor((c) => c ?? ((first.color ?? "").trim() || null));
+    setSelectedSize((s) => s ?? ((first.volume ?? "").trim() || null));
   }, [product]);
 
   // Reset on product change
