@@ -427,6 +427,36 @@ function ReviewsSection({ productId }: { productId: number }) {
   );
 }
 
+/* ── Color helper: maps Arabic/English color names to CSS color values ── */
+const COLOR_MAP: Record<string, string> = {
+  "أسود": "#000000", "اسود": "#000000", black: "#000000",
+  "أبيض": "#ffffff", "ابيض": "#ffffff", white: "#ffffff",
+  "كريمي": "#f5e9d4", cream: "#f5e9d4",
+  "زيتي": "#6b7340", olive: "#6b7340",
+  "برتقالي": "#d2691e", orange: "#d2691e",
+  "أحمر": "#dc2626", "احمر": "#dc2626", red: "#dc2626",
+  "أزرق": "#2563eb", "ازرق": "#2563eb", blue: "#2563eb",
+  "أخضر": "#16a34a", "اخضر": "#16a34a", green: "#16a34a",
+  "أصفر": "#facc15", "اصفر": "#facc15", yellow: "#facc15",
+  "رمادي": "#6b7280", gray: "#6b7280", grey: "#6b7280",
+  "بني": "#7c4a1e", brown: "#7c4a1e",
+  "وردي": "#ec4899", pink: "#ec4899",
+  "بنفسجي": "#8b5cf6", purple: "#8b5cf6",
+  "ذهبي": "#d4af37", gold: "#d4af37",
+  "فضي": "#c0c0c0", silver: "#c0c0c0",
+  "بيج": "#d4b896", beige: "#d4b896",
+  "كحلي": "#1e3a5f", navy: "#1e3a5f",
+};
+function colorToCss(name: string): string {
+  if (!name) return "#cccccc";
+  const k = name.trim().toLowerCase();
+  if (COLOR_MAP[name.trim()]) return COLOR_MAP[name.trim()];
+  if (COLOR_MAP[k]) return COLOR_MAP[k];
+  // CSS color name or hex
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(name.trim())) return name.trim();
+  return name.trim();
+}
+
 /* ── Main Page ── */
 const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
