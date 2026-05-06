@@ -947,6 +947,7 @@ export default function ProductsPage() {
                   ...vs,
                   {
                     volume: "",
+                    color: "",
                     price: "",
                     compare_at_price: "",
                     stock: "",
@@ -1194,6 +1195,7 @@ export default function ProductsPage() {
                   ...vs,
                   {
                     volume: "",
+                    color: "",
                     price: "",
                     compare_at_price: "",
                     stock: "",
