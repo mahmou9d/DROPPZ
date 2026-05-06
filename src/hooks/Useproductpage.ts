@@ -28,6 +28,7 @@ import { AxiosError } from "axios";
 
 export const emptyV = (): Volume => ({
   volume: "",
+  color: "",
   price: "",
   compare_at_price: "",
   stock: "",
