@@ -364,6 +364,7 @@ export function MultiImgPicker({
 export function VRow({
   v,
   onChangeVolume,
+  onChangeColor,
   onChangePrice,
   onChangeCompare,
   onChangeStock,
@@ -374,6 +375,7 @@ export function VRow({
 }: {
   v: Volume;
   onChangeVolume: (e: any) => void;
+  onChangeColor: (e: any) => void;
   onChangePrice: (e: any) => void;
   onChangeCompare: (e: any) => void;
   onChangeStock: (e: any) => void;
@@ -404,6 +406,12 @@ export function VRow({
             placeholder="100ml / حجم"
             value={v.volume}
             onChange={onChangeVolume}
+          />
+          <Input
+            label={"اللون"}
+            placeholder="أسود / كريمي ..."
+            value={v.color}
+            onChange={onChangeColor}
           />
           <Input
             label={"السعر"}

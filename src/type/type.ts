@@ -119,6 +119,7 @@ export interface Variant {
   images: { url: string }[] | string[];
 
   volume: string;
+  color?: string;
 }
 
 export interface ReviewsDataRes {
@@ -261,6 +262,7 @@ export interface SubVariant {
   is_on_sale: boolean;
   product_name?: string;
   volume: string;
+  color?: string;
 }
 export interface CreateProductResponse {
   message: string;
@@ -285,6 +287,7 @@ export interface AddVariants {
   is_on_sale?: boolean;
   product_name?: string;
   volume: string;
+  color?: string;
 }
 export interface AddImageVariants {
   message: string;
@@ -459,6 +462,7 @@ export type GalleryImage = { id: number; url: string; is_thumbnail: boolean };
 
 export type Volume = {
   volume: string;
+  color: string;
   price: string;
   compare_at_price: string;
   stock: string;

@@ -908,6 +908,13 @@ export default function ProductsPage() {
                     ),
                   )
                 }
+                onChangeColor={(e) =>
+                  setCVars((vs) =>
+                    vs.map((x, idx) =>
+                      idx === i ? { ...x, color: e.target.value } : x,
+                    ),
+                  )
+                }
                 onChangePrice={(e) =>
                   setCVars((vs) =>
                     vs.map((x, idx) =>
@@ -947,6 +954,7 @@ export default function ProductsPage() {
                   ...vs,
                   {
                     volume: "",
+                    color: "",
                     price: "",
                     compare_at_price: "",
                     stock: "",
@@ -1155,6 +1163,13 @@ export default function ProductsPage() {
                     ),
                   )
                 }
+                onChangeColor={(e) =>
+                  setAvars((vs) =>
+                    vs.map((x, idx) =>
+                      idx === i ? { ...x, color: e.target.value } : x,
+                    ),
+                  )
+                }
                 onChangePrice={(e) =>
                   setAvars((vs) =>
                     vs.map((x, idx) =>
@@ -1194,6 +1209,7 @@ export default function ProductsPage() {
                   ...vs,
                   {
                     volume: "",
+                    color: "",
                     price: "",
                     compare_at_price: "",
                     stock: "",
@@ -1362,6 +1378,7 @@ export default function ProductsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
               {[
                 { lbl: "الحجم", val: evf.volume, key: "volume", tp: "text" },
+                { lbl: "اللون", val: (evf as any).color ?? "", key: "color", tp: "text" },
                 { lbl: "السعر", val: evf.price, key: "price", tp: "text" },
                 {
                   lbl: "سعر المقارنة",

@@ -28,6 +28,7 @@ import { AxiosError } from "axios";
 
 export const emptyV = (): Volume => ({
   volume: "",
+  color: "",
   price: "",
   compare_at_price: "",
   stock: "",
@@ -267,6 +268,7 @@ export function useProductPage({
   const [selectedVid, setSelectedVid] = useState<number | null>(null);
   const [evf, setEvf] = useState({
     volume: "",
+    color: "",
     price: "",
     compare_at_price: "",
     stock: "",
@@ -285,6 +287,7 @@ export function useProductPage({
     if (!v) return;
     setEvf({
       volume: v.volume ?? "",
+      color: (v as any).color ?? "",
       price: v.price ?? "",
       compare_at_price: v.compare_at_price ?? "",
       stock: String(v.stock) ,
@@ -365,6 +368,7 @@ export function useProductPage({
         const r: any = await addVarsAsync({
           payload: filled.map((v) => ({
             volume: v.volume,
+            color: v.color,
             price: v.price,
             stock: Number(v.stock) || 0,
             compare_at_price: v.compare_at_price,
@@ -482,6 +486,7 @@ export function useProductPage({
       const r: any = await addVarsAsync({
         payload: filled.map((v) => ({
           volume: v.volume,
+          color: v.color,
           price: v.price,
           stock: Number(v.stock) || 0,
           compare_at_price: v.compare_at_price,
@@ -527,6 +532,7 @@ export function useProductPage({
     try {
       const payload: Partial<SubVariant> = {};
       if (evf.volume) payload.volume = evf.volume;
+      if (evf.color) (payload as any).color = evf.color;
       if (evf.price) payload.price = evf.price;
       if (evf.compare_at_price) payload.compare_at_price = evf.compare_at_price;
       if (evf.stock) payload.stock = Number(evf.stock);
