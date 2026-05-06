@@ -427,6 +427,36 @@ function ReviewsSection({ productId }: { productId: number }) {
   );
 }
 
+/* ── Color helper: maps Arabic/English color names to CSS color values ── */
+const COLOR_MAP: Record<string, string> = {
+  "أسود": "#000000", "اسود": "#000000", black: "#000000",
+  "أبيض": "#ffffff", "ابيض": "#ffffff", white: "#ffffff",
+  "كريمي": "#f5e9d4", cream: "#f5e9d4",
+  "زيتي": "#6b7340", olive: "#6b7340",
+  "برتقالي": "#d2691e", orange: "#d2691e",
+  "أحمر": "#dc2626", "احمر": "#dc2626", red: "#dc2626",
+  "أزرق": "#2563eb", "ازرق": "#2563eb", blue: "#2563eb",
+  "أخضر": "#16a34a", "اخضر": "#16a34a", green: "#16a34a",
+  "أصفر": "#facc15", "اصفر": "#facc15", yellow: "#facc15",
+  "رمادي": "#6b7280", gray: "#6b7280", grey: "#6b7280",
+  "بني": "#7c4a1e", brown: "#7c4a1e",
+  "وردي": "#ec4899", pink: "#ec4899",
+  "بنفسجي": "#8b5cf6", purple: "#8b5cf6",
+  "ذهبي": "#d4af37", gold: "#d4af37",
+  "فضي": "#c0c0c0", silver: "#c0c0c0",
+  "بيج": "#d4b896", beige: "#d4b896",
+  "كحلي": "#1e3a5f", navy: "#1e3a5f",
+};
+function colorToCss(name: string): string {
+  if (!name) return "#cccccc";
+  const k = name.trim().toLowerCase();
+  if (COLOR_MAP[name.trim()]) return COLOR_MAP[name.trim()];
+  if (COLOR_MAP[k]) return COLOR_MAP[k];
+  // CSS color name or hex
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(name.trim())) return name.trim();
+  return name.trim();
+}
+
 /* ── Main Page ── */
 const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -445,19 +475,74 @@ const ProductDetailPage = () => {
   }, [allData, product, productId]);
 
   const [qty, setQty] = useState(1);
-  const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [addingVariantId, setAddingVariantId] = useState<number | null>(null);
   const [addedVariantId, setAddedVariantId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (product?.variants?.length && !selectedVariant) {
-      setSelectedVariant(product.variants[0]);
+  const variants = (product?.variants ?? []) as any[];
+
+  // Unique colors (preserving order)
+  const colorOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const v of variants) {
+      const c = (v.color ?? "").trim();
+      if (c && !seen.has(c)) {
+        seen.add(c);
+        out.push(c);
+      }
     }
+    return out;
+  }, [variants]);
+
+  // Sizes available for the currently selected color (or all if no color)
+  const sizeOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: { volume: string; stock: number }[] = [];
+    for (const v of variants) {
+      if (selectedColor && (v.color ?? "").trim() !== selectedColor) continue;
+      const s = (v.volume ?? "").trim();
+      if (s && !seen.has(s)) {
+        seen.add(s);
+        out.push({ volume: s, stock: v.stock });
+      }
+    }
+    return out;
+  }, [variants, selectedColor]);
+
+  const selectedVariant = useMemo(() => {
+    return (
+      variants.find(
+        (v) =>
+          (!selectedColor || (v.color ?? "").trim() === selectedColor) &&
+          (!selectedSize || (v.volume ?? "").trim() === selectedSize),
+      ) ?? null
+    );
+  }, [variants, selectedColor, selectedSize]);
+
+  // Initialize selection when product loads
+  useEffect(() => {
+    if (!variants.length) return;
+    const first = variants[0];
+    setSelectedColor((c) => c ?? ((first.color ?? "").trim() || null));
+    setSelectedSize((s) => s ?? ((first.volume ?? "").trim() || null));
   }, [product]);
 
+  // Reset on product change
   useEffect(() => {
-    setSelectedVariant(null);
+    setSelectedColor(null);
+    setSelectedSize(null);
   }, [productId]);
+
+  // If selected size is not available for the new color, switch to first available size
+  useEffect(() => {
+    if (!selectedColor) return;
+    if (selectedSize && sizeOptions.some((s) => s.volume === selectedSize))
+      return;
+    const firstAvailable = sizeOptions.find((s) => s.stock > 0) ?? sizeOptions[0];
+    setSelectedSize(firstAvailable?.volume ?? null);
+  }, [selectedColor, sizeOptions]);
 
   const selectedPrice = selectedVariant?.price ?? null;
   const comparePrice =
@@ -679,40 +764,86 @@ const handleShare = async () => {
                 )}
               </div>
 
-              {/* Variants */}
-              <div className="mb-2">
-                <p className="text-sm font-bold text-foreground mb-3">المقاس</p>
-                <div className="flex flex-wrap gap-2">
-                  {product?.variants?.map((v: any) => {
-                    const isSelected = selectedVariant?.id === v.id;
-                    const outOfStock = v.stock === 0;
-                    return (
-                      <motion.button
-                        key={v.id}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => !outOfStock && setSelectedVariant(v)}
-                        disabled={outOfStock}
-                        className={`min-w-[56px] rounded-xl px-4 py-2.5 border-2 font-bold text-sm transition-all
-                          ${
-                            isSelected
-                              ? "border-burnt bg-burnt text-cream"
-                              : "border-border bg-card text-foreground hover:border-burnt"
-                          }
-                          ${outOfStock ? "opacity-40 cursor-not-allowed line-through" : "cursor-pointer"}
-                        `}
-                      >
-                        {v.volume}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-                {selectedVariant?.color && (
-                  <p className="text-sm text-muted-foreground mt-3">
-                    <span className="font-bold text-foreground">اللون: </span>
-                    {selectedVariant.color}
+              {/* Color */}
+              {colorOptions.length > 0 && (
+                <div className="mb-5">
+                  <p className="text-sm font-bold text-foreground mb-3">
+                    اللون{selectedColor && (
+                      <span className="font-normal text-muted-foreground mr-2">
+                        : {selectedColor}
+                      </span>
+                    )}
                   </p>
-                )}
-              </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {colorOptions.map((c) => {
+                      const isSel = selectedColor === c;
+                      const swatch = colorToCss(c);
+                      // disabled if no in-stock variants for this color
+                      const hasStock = variants.some(
+                        (v) => (v.color ?? "").trim() === c && v.stock > 0,
+                      );
+                      return (
+                        <motion.button
+                          key={c}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => setSelectedColor(c)}
+                          title={c}
+                          aria-label={c}
+                          className={`relative w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center
+                            ${
+                              isSel
+                                ? "border-burnt ring-2 ring-burnt/30 ring-offset-2 ring-offset-background"
+                                : "border-border hover:border-burnt"
+                            }
+                            ${!hasStock ? "opacity-40" : "cursor-pointer"}
+                          `}
+                        >
+                          <span
+                            className="w-7 h-7 rounded-full border border-border/60"
+                            style={{ background: swatch }}
+                          />
+                          {!hasStock && (
+                            <span className="absolute inset-0 flex items-center justify-center text-foreground text-lg">
+                              ╳
+                            </span>
+                          )}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Sizes */}
+              {sizeOptions.length > 0 && (
+                <div className="mb-2">
+                  <p className="text-sm font-bold text-foreground mb-3">المقاس</p>
+                  <div className="flex flex-wrap gap-2">
+                    {sizeOptions.map((s) => {
+                      const isSelected = selectedSize === s.volume;
+                      const outOfStock = s.stock === 0;
+                      return (
+                        <motion.button
+                          key={s.volume}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => !outOfStock && setSelectedSize(s.volume)}
+                          disabled={outOfStock}
+                          className={`min-w-[56px] rounded-xl px-4 py-2.5 border-2 font-bold text-sm transition-all
+                            ${
+                              isSelected
+                                ? "border-burnt bg-burnt text-cream"
+                                : "border-border bg-card text-foreground hover:border-burnt"
+                            }
+                            ${outOfStock ? "opacity-40 cursor-not-allowed line-through" : "cursor-pointer"}
+                          `}
+                        >
+                          {s.volume}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {selectedVariant &&
                 selectedVariant.stock > 0 &&
