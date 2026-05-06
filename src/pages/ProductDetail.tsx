@@ -445,19 +445,74 @@ const ProductDetailPage = () => {
   }, [allData, product, productId]);
 
   const [qty, setQty] = useState(1);
-  const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [addingVariantId, setAddingVariantId] = useState<number | null>(null);
   const [addedVariantId, setAddedVariantId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (product?.variants?.length && !selectedVariant) {
-      setSelectedVariant(product.variants[0]);
+  const variants = (product?.variants ?? []) as any[];
+
+  // Unique colors (preserving order)
+  const colorOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const v of variants) {
+      const c = (v.color ?? "").trim();
+      if (c && !seen.has(c)) {
+        seen.add(c);
+        out.push(c);
+      }
     }
+    return out;
+  }, [variants]);
+
+  // Sizes available for the currently selected color (or all if no color)
+  const sizeOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: { volume: string; stock: number }[] = [];
+    for (const v of variants) {
+      if (selectedColor && (v.color ?? "").trim() !== selectedColor) continue;
+      const s = (v.volume ?? "").trim();
+      if (s && !seen.has(s)) {
+        seen.add(s);
+        out.push({ volume: s, stock: v.stock });
+      }
+    }
+    return out;
+  }, [variants, selectedColor]);
+
+  const selectedVariant = useMemo(() => {
+    return (
+      variants.find(
+        (v) =>
+          (!selectedColor || (v.color ?? "").trim() === selectedColor) &&
+          (!selectedSize || (v.volume ?? "").trim() === selectedSize),
+      ) ?? null
+    );
+  }, [variants, selectedColor, selectedSize]);
+
+  // Initialize selection when product loads
+  useEffect(() => {
+    if (!variants.length) return;
+    const first = variants[0];
+    setSelectedColor((c) => c ?? (first.color ?? "").trim() || null);
+    setSelectedSize((s) => s ?? (first.volume ?? "").trim() || null);
   }, [product]);
 
+  // Reset on product change
   useEffect(() => {
-    setSelectedVariant(null);
+    setSelectedColor(null);
+    setSelectedSize(null);
   }, [productId]);
+
+  // If selected size is not available for the new color, switch to first available size
+  useEffect(() => {
+    if (!selectedColor) return;
+    if (selectedSize && sizeOptions.some((s) => s.volume === selectedSize))
+      return;
+    const firstAvailable = sizeOptions.find((s) => s.stock > 0) ?? sizeOptions[0];
+    setSelectedSize(firstAvailable?.volume ?? null);
+  }, [selectedColor, sizeOptions]);
 
   const selectedPrice = selectedVariant?.price ?? null;
   const comparePrice =
