@@ -706,6 +706,12 @@ const handleShare = async () => {
                     );
                   })}
                 </div>
+                {selectedVariant?.color && (
+                  <p className="text-sm text-muted-foreground mt-3">
+                    <span className="font-bold text-foreground">اللون: </span>
+                    {selectedVariant.color}
+                  </p>
+                )}
               </div>
 
               {selectedVariant &&
