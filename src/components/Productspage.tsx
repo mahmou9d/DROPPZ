@@ -908,6 +908,13 @@ export default function ProductsPage() {
                     ),
                   )
                 }
+                onChangeColor={(e) =>
+                  setCVars((vs) =>
+                    vs.map((x, idx) =>
+                      idx === i ? { ...x, color: e.target.value } : x,
+                    ),
+                  )
+                }
                 onChangePrice={(e) =>
                   setCVars((vs) =>
                     vs.map((x, idx) =>
@@ -1153,6 +1160,13 @@ export default function ProductsPage() {
                   setAvars((vs) =>
                     vs.map((x, idx) =>
                       idx === i ? { ...x, volume: e.target.value } : x,
+                    ),
+                  )
+                }
+                onChangeColor={(e) =>
+                  setAvars((vs) =>
+                    vs.map((x, idx) =>
+                      idx === i ? { ...x, color: e.target.value } : x,
                     ),
                   )
                 }
