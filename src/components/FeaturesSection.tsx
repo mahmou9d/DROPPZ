@@ -42,8 +42,8 @@ const features = [
     unitColor: "inherit",
     unitSize: "text-lg",
     label: "ضمان الإرجاع",
-    title: "مش عجبك؟ ارجعه",
-    desc: "بدون أسئلة، بدون رسوم، كامل فلوسك راجعة",
+    title: "مش عجبك؟ رجعه",
+    desc: "بدون أسئلة، كامل فلوسك راجعة",
     dark: false,
     icon: (
       <svg

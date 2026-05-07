@@ -59,7 +59,9 @@ const HeroSection = () => {
           <div className="flex flex-wrap gap-4 mb-10">
             <Link
               to="/products"
-              onClick={()=>{window.scrollTo({ top: 0, behavior: "smooth" });}}
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
               className="group inline-flex items-center gap-2 bg-ink text-cream px-7 py-4 rounded-xl font-bold text-base shadow-elegant hover:shadow-burnt hover:bg-burnt transition-all duration-300"
             >
               تسوق المجموعة
@@ -85,17 +87,17 @@ const HeroSection = () => {
             {/* Floating price card */}
             <div className="absolute -bottom-6 -left-4 md:-left-8 bg-cream rounded-2xl p-4 shadow-elegant border border-border/50 animate-float-slow">
               <p className="text-sm text-muted-foreground uppercase mb-1">
-                يبدأ من
+                كولكشن محدود
               </p>
-              <p className="font-display font-black text-3xl text-ink leading-none">
-                199 <span className="text-base text-burnt">ج.م</span>
+              <p className="font-display font-black text-xl text-ink leading-none">
+                اطلب <span className="text-burnt">دلوقتي</span>
               </p>
             </div>
 
             {/* Floating badge */}
             <div className="absolute -top-4 -right-4 md:-right-6 bg-burnt text-cream rounded-full w-24 h-24 flex flex-col items-center justify-center font-display font-black shadow-burnt animate-pulse-glow rotate-12">
-              <span className="text-2xl leading-none">30%</span>
-              <span className="text-sm mt-1 ">خصم</span>
+              <span className="text-xl leading-none">عدد</span>
+              <span className="text-2xl mt-1">محدود</span>
             </div>
           </div>
         </div>
