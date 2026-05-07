@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { ShoppingBag, Menu, User, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-
+import { RefreshDeviceID } from "@/lib/DeviceIDProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { useCats } from "@/lib/CatsContext";
 import { useGetCartItems } from "@/hooks/useCart";
@@ -87,7 +87,11 @@ const navgate = useNavigate();
           {/* الشعار للموبايل (يظهر فقط في الشاشات الصغيرة) */}
           {isAuthenticated ? (
             <button
-              onClick={() => logout()}
+              onClick={() => {
+                logout()
+              RefreshDeviceID()
+            }
+            }
               className="text-ink hover:text-burnt transition-colors"
               aria-label="تسجيل الخروج"
               title="تسجيل الخروج"

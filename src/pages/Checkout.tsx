@@ -24,6 +24,7 @@ import { usePlaceOrder } from "@/hooks/usePayment";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
 import { useAddToCart, useGetCartItems } from "@/hooks/useCart";
+import { useGetShippingGovernorates } from "@/hooks/useDashboard";
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
@@ -49,8 +50,9 @@ const Checkout = () => {
   const { data: items = [] } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
-
+const { data: governorates } = useGetShippingGovernorates();
   const [payment, setPayment] = useState<Payment>("cod");
+  console.log(governorates)
 const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
       return sum + Number(item.price) * item.quantity;
@@ -366,18 +368,18 @@ const subtotal = useMemo(() => {
                     title: "الدفع عند الاستلام",
                     sub: "ادفع كاش لما يوصلك الطلب",
                   },
-                  {
-                    id: "card" as Payment,
-                    icon: CreditCard,
-                    title: "بطاقة ائتمانية",
-                    sub: "Visa / Mastercard / Meeza",
-                  },
-                  {
-                    id: "wallet" as Payment,
-                    icon: Wallet,
-                    title: "محفظة إلكترونية",
-                    sub: "InstaPay / Vodafone Cash",
-                  },
+                  // {
+                  //   id: "card" as Payment,
+                  //   icon: CreditCard,
+                  //   title: "بطاقة ائتمانية",
+                  //   sub: "Visa / Mastercard / Meeza",
+                  // },
+                  // {
+                  //   id: "wallet" as Payment,
+                  //   icon: Wallet,
+                  //   title: "محفظة إلكترونية",
+                  //   sub: "InstaPay / Vodafone Cash",
+                  // },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -385,7 +387,7 @@ const subtotal = useMemo(() => {
                     onClick={() => setPayment(opt.id)}
                     className={cn(
                       "w-full flex items-center gap-4 p-4 rounded-xl border-2 text-right transition-all",
-                      payment === opt.id
+                      payment === "cod"
                         ? "border-ink bg-sand/40"
                         : "border-border hover:border-ink/40",
                     )}
@@ -478,8 +480,8 @@ const subtotal = useMemo(() => {
                           {item.name}
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {/* {item.variant.color} */}
-                           · مقاس {item.variant.volume}
+                          {/* {item.variant.color} */}· مقاس{" "}
+                          {item.variant.volume}
                         </p>
                       </div>
                       <span className="font-bold text-sm text-ink whitespace-nowrap">
@@ -534,7 +536,7 @@ const subtotal = useMemo(() => {
 
               <button
                 type="submit"
-                disabled={!valid || loading}
+                // disabled={!valid || loading}
                 className="mt-5 w-full bg-ink text-cream font-bold py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-burnt transition-colors shadow-elegant disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Lock className="w-4 h-4" />

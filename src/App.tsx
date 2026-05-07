@@ -27,6 +27,7 @@ import { ResetPassword } from "./pages/ResetPassword.tsx";
 import { ForgotPassword } from "./pages/ForgotPassword.tsx";
 import OrderHistory from "./pages/OrderHistory.tsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import DeviceIDProvider from "./lib/DeviceIDProvider.tsx";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ const App = () => (
         <CatsProvider>
           <Toaster />
           <Sonner />
+          <DeviceIDProvider />
           <BrowserRouter>
             <PixelTracker />
             <CartDrawer />
