@@ -28,10 +28,10 @@ const HeroSection = () => {
             منتجاتنا
             <span className="block mt-2">
               مش{" "}
-              <span className="relative inline-block text-burnt">
+              <span className="relative inline-block text-burnt overflow-visible">
                 زي
                 <svg
-                  className="absolute -bottom-[1.3rem] left-0 w-full h-[15px]"
+                  className="absolute -bottom-[1.3rem] left-0 w-full h-[20px]"
                   viewBox="0 0 100 8"
                   preserveAspectRatio="none"
                 >
@@ -42,7 +42,7 @@ const HeroSection = () => {
                     fill="none"
                   />
                 </svg>
-              </span>{" "}
+              </span>
               أي حد.
             </span>
           </h1>

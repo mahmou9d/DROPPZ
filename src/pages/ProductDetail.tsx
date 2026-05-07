@@ -809,7 +809,10 @@ const ProductDetailPage = () => {
                         <motion.button
                           key={c}
                           whileTap={{ scale: 0.92 }}
-                          onClick={() => setSelectedColor(c)}
+                          onClick={() => {
+                            setSelectedColor(c)
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
                           title={c}
                           aria-label={c}
                           className={`relative w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center
@@ -851,9 +854,10 @@ const ProductDetailPage = () => {
                         <motion.button
                           key={s.volume}
                           whileTap={{ scale: 0.95 }}
-                          onClick={() =>
-                            !outOfStock && setSelectedSize(s.volume)
-                          }
+                          onClick={() => {
+                            if (!outOfStock) setSelectedSize(s.volume);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
                           disabled={outOfStock}
                           className={`min-w-[56px] rounded-xl px-4 py-2.5 border-2 font-bold text-sm transition-all
                             ${
