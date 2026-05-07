@@ -59,6 +59,7 @@ const HeroSection = () => {
           <div className="flex flex-wrap gap-4 mb-10">
             <Link
               to="/products"
+              onClick={()=>{window.scrollTo({ top: 0, behavior: "smooth" });}}
               className="group inline-flex items-center gap-2 bg-ink text-cream px-7 py-4 rounded-xl font-bold text-base shadow-elegant hover:shadow-burnt hover:bg-burnt transition-all duration-300"
             >
               تسوق المجموعة

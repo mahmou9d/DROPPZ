@@ -52,7 +52,9 @@ function ProductGallery({
     setActiveIndex(0);
   }, [images]);
 
-  const safeIndex = images.length ? Math.min(activeIndex, images.length - 1) : 0;
+  const safeIndex = images.length
+    ? Math.min(activeIndex, images.length - 1)
+    : 0;
   const currentImage =
     (images[safeIndex] as any)?.url || (images[safeIndex] as any);
 
@@ -182,13 +184,7 @@ function RatingBar({
   );
 }
 
-function ReviewCard({
-  review,
-  index,
-}: {
-  review: any;
-  index: number;
-}) {
+function ReviewCard({ review, index }: { review: any; index: number }) {
   const displayName = review.user_name || review.customer_name || "—";
   const initials = String(displayName)
     .split(" ")
@@ -402,10 +398,7 @@ function ReviewsSection({ productId }: { productId: number }) {
             >
               <div className="flex gap-1 mb-3">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star
-                    key={i}
-                    className="w-5 h-5 text-muted-foreground/30"
-                  />
+                  <Star key={i} className="w-5 h-5 text-muted-foreground/30" />
                 ))}
               </div>
               <p className="text-sm text-muted-foreground">
@@ -429,23 +422,47 @@ function ReviewsSection({ productId }: { productId: number }) {
 
 /* ── Color helper: maps Arabic/English color names to CSS color values ── */
 const COLOR_MAP: Record<string, string> = {
-  "أسود": "#000000", "اسود": "#000000", black: "#000000",
-  "أبيض": "#ffffff", "ابيض": "#ffffff", white: "#ffffff",
-  "كريمي": "#f5e9d4", cream: "#f5e9d4",
-  "زيتي": "#6b7340", olive: "#6b7340",
-  "برتقالي": "#d2691e", orange: "#d2691e",
-  "أحمر": "#dc2626", "احمر": "#dc2626", red: "#dc2626",
-  "أزرق": "#2563eb", "ازرق": "#2563eb", blue: "#2563eb",
-  "أخضر": "#16a34a", "اخضر": "#16a34a", green: "#16a34a",
-  "أصفر": "#facc15", "اصفر": "#facc15", yellow: "#facc15",
-  "رمادي": "#6b7280", gray: "#6b7280", grey: "#6b7280",
-  "بني": "#7c4a1e", brown: "#7c4a1e",
-  "وردي": "#ec4899", pink: "#ec4899",
-  "بنفسجي": "#8b5cf6", purple: "#8b5cf6",
-  "ذهبي": "#d4af37", gold: "#d4af37",
-  "فضي": "#c0c0c0", silver: "#c0c0c0",
-  "بيج": "#d4b896", beige: "#d4b896",
-  "كحلي": "#1e3a5f", navy: "#1e3a5f",
+  أسود: "#000000",
+  اسود: "#000000",
+  black: "#000000",
+  أبيض: "#ffffff",
+  ابيض: "#ffffff",
+  white: "#ffffff",
+  كريمي: "#f5e9d4",
+  cream: "#f5e9d4",
+  زيتي: "#6b7340",
+  olive: "#6b7340",
+  برتقالي: "#d2691e",
+  orange: "#d2691e",
+  أحمر: "#dc2626",
+  احمر: "#dc2626",
+  red: "#dc2626",
+  أزرق: "#2563eb",
+  ازرق: "#2563eb",
+  blue: "#2563eb",
+  أخضر: "#16a34a",
+  اخضر: "#16a34a",
+  green: "#16a34a",
+  أصفر: "#facc15",
+  اصفر: "#facc15",
+  yellow: "#facc15",
+  رمادي: "#6b7280",
+  gray: "#6b7280",
+  grey: "#6b7280",
+  بني: "#7c4a1e",
+  brown: "#7c4a1e",
+  وردي: "#ec4899",
+  pink: "#ec4899",
+  بنفسجي: "#8b5cf6",
+  purple: "#8b5cf6",
+  ذهبي: "#d4af37",
+  gold: "#d4af37",
+  فضي: "#c0c0c0",
+  silver: "#c0c0c0",
+  بيج: "#d4b896",
+  beige: "#d4b896",
+  كحلي: "#1e3a5f",
+  navy: "#1e3a5f",
 };
 function colorToCss(name: string): string {
   if (!name) return "#cccccc";
@@ -540,7 +557,8 @@ const ProductDetailPage = () => {
     if (!selectedColor) return;
     if (selectedSize && sizeOptions.some((s) => s.volume === selectedSize))
       return;
-    const firstAvailable = sizeOptions.find((s) => s.stock > 0) ?? sizeOptions[0];
+    const firstAvailable =
+      sizeOptions.find((s) => s.stock > 0) ?? sizeOptions[0];
     setSelectedSize(firstAvailable?.volume ?? null);
   }, [selectedColor, sizeOptions]);
 
@@ -568,13 +586,18 @@ const ProductDetailPage = () => {
     const vid = selectedVariant.id;
     setAddingVariantId(vid);
     setAddedVariantId(null);
-    addToCart({ variant_id: vid, quantity: qty },{
-      onSuccess: () => {
-      toast({ title: "تمت الإضافة للسلة!" });
-    },onError: (err) => { 
-      console.log(err)
-           toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
-  }});
+    addToCart(
+      { variant_id: vid, quantity: qty },
+      {
+        onSuccess: () => {
+          toast({ title: "تمت الإضافة للسلة!" });
+        },
+        onError: (err) => {
+          console.log(err);
+          toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
+        },
+      },
+    );
     setCartOpen(true);
     setTimeout(() => {
       setAddingVariantId(null);
@@ -587,25 +610,24 @@ const ProductDetailPage = () => {
     // if (!product || !selectedVariant) return;
     addToCart({ variant_id: selectedVariant.id, quantity: qty });
     navigate("/checkout");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
-const handleShare = async () => {
-  const url = window.location.href;
+  const handleShare = async () => {
+    const url = window.location.href;
 
-  if (navigator.share) {
-    // موبايل (Native Share)
-    await navigator.share({
-      title: product.name,
-      text: "شوف المنتج ده",
-      url: url,
-    });
-  } else {
-    // Desktop (copy link)
-    await navigator.clipboard.writeText(url);
-    alert("تم نسخ اللينك");
-  }
-};
+    if (navigator.share) {
+      // موبايل (Native Share)
+      await navigator.share({
+        title: product.name,
+        text: "شوف المنتج ده",
+        url: url,
+      });
+    } else {
+      // Desktop (copy link)
+      await navigator.clipboard.writeText(url);
+      alert("تم نسخ اللينك");
+    }
+  };
   if (isLoading)
     return (
       <div className="min-h-screen bg-background">
@@ -768,7 +790,8 @@ const handleShare = async () => {
               {colorOptions.length > 0 && (
                 <div className="mb-5">
                   <p className="text-sm font-bold text-foreground mb-3">
-                    اللون{selectedColor && (
+                    اللون
+                    {selectedColor && (
                       <span className="font-normal text-muted-foreground mr-2">
                         : {selectedColor}
                       </span>
@@ -817,7 +840,9 @@ const handleShare = async () => {
               {/* Sizes */}
               {sizeOptions.length > 0 && (
                 <div className="mb-2">
-                  <p className="text-sm font-bold text-foreground mb-3">المقاس</p>
+                  <p className="text-sm font-bold text-foreground mb-3">
+                    المقاس
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     {sizeOptions.map((s) => {
                       const isSelected = selectedSize === s.volume;
@@ -826,7 +851,9 @@ const handleShare = async () => {
                         <motion.button
                           key={s.volume}
                           whileTap={{ scale: 0.95 }}
-                          onClick={() => !outOfStock && setSelectedSize(s.volume)}
+                          onClick={() =>
+                            !outOfStock && setSelectedSize(s.volume)
+                          }
                           disabled={outOfStock}
                           className={`min-w-[56px] rounded-xl px-4 py-2.5 border-2 font-bold text-sm transition-all
                             ${
