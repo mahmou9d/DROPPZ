@@ -29,30 +29,24 @@ import { useGetShippingGovernorates } from "@/hooks/useDashboard";
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
 
-const cities = [
-  "القاهرة",
-  "الجيزة",
-  "الإسكندرية",
-  "المنصورة",
-  "طنطا",
-  "أسيوط",
-  "الأقصر",
-  "أسوان",
-  "بورسعيد",
-  "السويس",
-];
+type Governorate = {
+  id: number;
+  name: string;
+  shipping_fee: string | number;
+};
 
 type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
-  // const { mutateAsync: createBostaShipment } = useCreateBostaShipment();
   const { mutate: addToCart } = useAddToCart();
   const { data: items = [] } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
-const { data: governorates } = useGetShippingGovernorates();
+  const { data: governorates } = useGetShippingGovernorates() as {
+    data: Governorate[] | undefined;
+  };
+  const govList: Governorate[] = Array.isArray(governorates) ? governorates : [];
   const [payment, setPayment] = useState<Payment>("cod");
-  console.log(governorates)
 const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
       return sum + Number(item.price) * item.quantity;
@@ -85,8 +79,10 @@ const subtotal = useMemo(() => {
     notes: "",
   });
 
+  const selectedGov = govList.find((g) => String(g.id) === form.city);
+  const govFee = selectedGov ? Number(selectedGov.shipping_fee) || 0 : SHIPPING_FEE;
   const shipping =
-    subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : SHIPPING_FEE;
+    subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : govFee;
   const total = Math.max(0, subtotal - discount) + shipping;
 
   const valid = useMemo(
@@ -322,9 +318,9 @@ const subtotal = useMemo(() => {
                     className="w-full h-12 px-3 rounded-xl border border-border bg-background text-sm font-semibold focus:outline-none focus:border-ink"
                   >
                     <option value="">اختر المحافظة</option>
-                    {cities.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
+                    {govList.map((g) => (
+                      <option key={g.id} value={String(g.id)}>
+                        {g.name} {g.shipping_fee ? `— شحن ${g.shipping_fee} ج.م` : ""}
                       </option>
                     ))}
                   </select>
