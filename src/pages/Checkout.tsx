@@ -79,8 +79,10 @@ const subtotal = useMemo(() => {
     notes: "",
   });
 
+  const selectedGov = govList.find((g) => String(g.id) === form.city);
+  const govFee = selectedGov ? Number(selectedGov.shipping_fee) || 0 : SHIPPING_FEE;
   const shipping =
-    subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : SHIPPING_FEE;
+    subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : govFee;
   const total = Math.max(0, subtotal - discount) + shipping;
 
   const valid = useMemo(
