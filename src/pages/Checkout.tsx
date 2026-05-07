@@ -29,18 +29,11 @@ import { useGetShippingGovernorates } from "@/hooks/useDashboard";
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_FEE = 60;
 
-const cities = [
-  "القاهرة",
-  "الجيزة",
-  "الإسكندرية",
-  "المنصورة",
-  "طنطا",
-  "أسيوط",
-  "الأقصر",
-  "أسوان",
-  "بورسعيد",
-  "السويس",
-];
+type Governorate = {
+  id: number;
+  name: string;
+  shipping_fee: string | number;
+};
 
 type Payment = "cod" | "card" | "wallet";
 
