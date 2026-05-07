@@ -46,12 +46,7 @@ const Checkout = () => {
     data: Governorate[] | undefined;
   };
   const govList: Governorate[] = Array.isArray(governorates) ? governorates : [];
-  const { data: items = [] } = useGetCartItems();
-  const navigate = useNavigate();
-  const { mutateAsync: placeOrder } = usePlaceOrder();
-const { data: governorates } = useGetShippingGovernorates();
   const [payment, setPayment] = useState<Payment>("cod");
-  console.log(governorates)
 const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
       return sum + Number(item.price) * item.quantity;
