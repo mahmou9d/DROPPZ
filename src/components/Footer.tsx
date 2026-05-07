@@ -45,7 +45,7 @@ const Footer = () => {
               <img src="/logo2.png" alt="Logo" width={180} height={40} />
             </a>
             <p className="text-sm leading-relaxed">
-              تيشرتات بهوية مصرية. خامة ثقيلة وتصاميم حصرية.
+              منتجات بهوية مصرية. خامة ثقيلة وتصاميم حصرية.
             </p>
           </div>
           {columns.map((col) => (

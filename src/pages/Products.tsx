@@ -250,8 +250,7 @@ function getSortOptions(t?: SortTranslations) {
                 كل <span className="text-burnt">المنتجات</span>
               </h1>
               <p className="text-muted-foreground mt-3 max-w-lg">
-                استكشف مجموعتنا الكاملة من التيشرتات والهوديز بخامات ثقيلة
-                وتصاميم حصرية.
+                استكشف مجموعتنا الكاملة من منتجاتنا بخامات ثقيلة وتصاميم حصرية.
               </p>
             </div>
           </div>

@@ -25,7 +25,7 @@ const HeroSection = () => {
         {/* Text */}
         <div className="lg:col-span-7 order-2 lg:order-1 animate-fade-up">
           <h1 className="font-display font-black text-5xl md:text-7xl lg:text-8xl leading-[0.95] text-ink text-balance mb-6">
-            تيشرتات
+            منتجاتنا
             <span className="block mt-2">
               مش{" "}
               <span className="relative inline-block text-burnt">
@@ -48,8 +48,8 @@ const HeroSection = () => {
           </h1>
 
           <p className="text-lg text-muted-foreground max-w-xl mb-8 leading-relaxed">
-            مجموعة جديدة من التيشرتات الكاجوال بتصاميم حصرية. خامة ثقيلة، وألوان
-            مش هتلاقيها في حتة تانية.
+            مجموعة جديدة من ملابس الكاجوال بتصاميم حصرية. خامة ثقيلة، وألوان مش
+            هتلاقيها في حتة تانية.
           </p>
 
           <div className="mb-10">

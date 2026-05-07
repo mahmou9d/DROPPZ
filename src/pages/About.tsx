@@ -49,8 +49,8 @@ const About = () => {
 
       <PageHero
         eyebrow="من نحن"
-        title="متجر تيشرتات مصري — جودة عالية بسعر منافس"
-        subtitle="DROPPZ متجر متخصص في تيشرتات الـ Streetwear عالية الجودة، مصنوعة محلياً ومتاحة للتوصيل لجميع محافظات مصر."
+        title="متجر ملابس مصري — جودة عالية بسعر منافس"
+        subtitle="DROPPZ متجر متخصص في ملابس الـ Streetwear عالية الجودة، مصنوعة محلياً ومتاحة للتوصيل لجميع محافظات مصر."
       />
 
       {/* Story */}
@@ -71,7 +71,7 @@ const About = () => {
 
             <div className="space-y-5">
               <p className="text-base md:text-lg text-ink/70 leading-[1.9]">
-                أسسنا DROPPZ عام 2026 بهدف واحد: توفير تيشرتات عالية الجودة
+                أسسنا DROPPZ عام 2026 بهدف واحد: توفير منتجات عالية الجودة
                 بتصاميم عصرية، مصنوعة في مصر، وبسعر في متناول الجميع.
               </p>
               <p className="text-base md:text-lg text-ink/70 leading-[1.9]">
@@ -119,8 +119,7 @@ const About = () => {
               ليه تتسوق من عندنا؟
             </h2>
             <p className="text-ink/60 mt-4 text-base md:text-lg leading-relaxed">
-              أربعة أسباب تجعل DROPPZ الخيار الأول لتيشرتات الـ Streetwear في
-              مصر.
+              أربعة أسباب تجعل DROPPZ الخيار الأول في ملابس الـ Streetwear في مصر.
             </p>
           </div>
 
