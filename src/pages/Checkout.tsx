@@ -38,8 +38,14 @@ type Governorate = {
 type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
-  // const { mutateAsync: createBostaShipment } = useCreateBostaShipment();
   const { mutate: addToCart } = useAddToCart();
+  const { data: items = [] } = useGetCartItems();
+  const navigate = useNavigate();
+  const { mutateAsync: placeOrder } = usePlaceOrder();
+  const { data: governorates } = useGetShippingGovernorates() as {
+    data: Governorate[] | undefined;
+  };
+  const govList: Governorate[] = Array.isArray(governorates) ? governorates : [];
   const { data: items = [] } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
