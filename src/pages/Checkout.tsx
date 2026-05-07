@@ -477,7 +477,7 @@ console.log(selectedGov)
                         <p className="font-bold text-xs text-ink leading-tight line-clamp-2">
                           {item.name}
                         </p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                        <p className="text-[16px] text-muted-foreground mt-0.5">
                           · مقاس {item.variant.volume}
                         </p>
                       </div>
