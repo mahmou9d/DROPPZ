@@ -316,9 +316,9 @@ const subtotal = useMemo(() => {
                     className="w-full h-12 px-3 rounded-xl border border-border bg-background text-sm font-semibold focus:outline-none focus:border-ink"
                   >
                     <option value="">اختر المحافظة</option>
-                    {cities.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
+                    {govList.map((g) => (
+                      <option key={g.id} value={String(g.id)}>
+                        {g.name} {g.shipping_fee ? `— شحن ${g.shipping_fee} ج.م` : ""}
                       </option>
                     ))}
                   </select>
