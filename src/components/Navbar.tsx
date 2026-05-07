@@ -88,10 +88,9 @@ const navgate = useNavigate();
           {isAuthenticated ? (
             <button
               onClick={() => {
-                logout()
-              RefreshDeviceID()
-            }
-            }
+                logout();
+                RefreshDeviceID();
+              }}
               className="text-ink hover:text-burnt transition-colors"
               aria-label="تسجيل الخروج"
               title="تسجيل الخروج"
@@ -107,7 +106,7 @@ const navgate = useNavigate();
               <User className="w-5 h-5" />
             </Link>
           )}
-          {localStorage.getItem("role") && (
+          {localStorage.getItem("role") === "true" && (
             <Link
               to="/admin"
               className="text-ink hover:text-burnt transition-colors"
