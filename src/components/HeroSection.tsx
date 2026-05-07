@@ -2,8 +2,19 @@ import { ArrowLeft, Sparkles, Star } from "lucide-react";
 import CountdownTimer from "./CountdownTimer";
 import heroImg from "@/assets/hero-tshirt.jpg";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 
 const HeroSection = () => {
+  const items = [
+    "خامة قطن 100%",
+    "★",
+    "شحن لكل مصر",
+    "★",
+    "إرجاع 14 يوم",
+    "★",
+    "تصاميم حصرية",
+    "★",
+  ];
   return (
     <section className="relative overflow-hidden bg-gradient-hero bg-grain">
       {/* decorative blobs */}
@@ -37,8 +48,8 @@ const HeroSection = () => {
           </h1>
 
           <p className="text-lg text-muted-foreground max-w-xl mb-8 leading-relaxed">
-            مجموعة جديدة من التيشرتات الكاجوال بتصاميم حصرية. خامة ثقيلة، 
-             وألوان مش هتلاقيها في حتة تانية.
+            مجموعة جديدة من التيشرتات الكاجوال بتصاميم حصرية. خامة ثقيلة، وألوان
+            مش هتلاقيها في حتة تانية.
           </p>
 
           <div className="mb-10">
@@ -68,7 +79,6 @@ const HeroSection = () => {
                 height={640}
                 className="w-full object-cover"
               />
-
             </div>
 
             {/* Floating price card */}
@@ -90,28 +100,23 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {/* Marquee */}
-      <div className="border-y border-ink/10 bg-ink/5 py-4 overflow-hidden">
-        <div className="flex marquee-track gap-12 whitespace-nowrap font-display font-black text-2xl text-ink/70">
-          {Array.from({ length: 2 }).map((_, k) => (
-            <div key={k} className="flex gap-12 shrink-0">
-              {[
-                "خامة قطن 100%",
-                "★",
-                "شحن لكل مصر",
-                "★",
-                "إرجاع 14 يوم",
-                "★",
-                "تصاميم حصرية",
-                "★",
-              ].map((t, i) => (
-                <span key={i} className={i % 2 === 1 ? "text-burnt" : ""}>
-                  {t}
-                </span>
-              ))}
-            </div>
+      <div className="border-y border-ink/10 bg-ink/5 py-4 overflow-hidden flex">
+        <motion.div
+          className="flex gap-12 whitespace-nowrap font-display font-black text-2xl text-ink/70"
+          animate={{ x: ["0%", "50%"] }} // بيتحرك لنص المسافة ويرجع بسرعة عشان يعمل Loop
+          transition={{
+            ease: "linear",
+            duration: 12,
+            repeat: Infinity,
+          }}
+        >
+          {/* بنكرر البيانات مرتين بس عشان الـ Loop يكمل */}
+          {[...items, ...items].map((t, i) => (
+            <span key={i} className={i % 2 === 1 ? "text-burnt" : ""}>
+              {t}
+            </span>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
