@@ -23,11 +23,10 @@ import { usePlaceOrder } from "@/hooks/usePayment";
 // import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
-import { useAddToCart, useGetCartItems } from "@/hooks/useCart";
+import { useAddToCart, useGetCartItems, useRemoveFromCart } from "@/hooks/useCart";
 import { useGetShippingGovernorates } from "@/hooks/useDashboard";
 
-const SHIPPING_THRESHOLD = 500;
-const SHIPPING_FEE = 60;
+
 
 type Governorate = {
   id: number;
@@ -45,6 +44,7 @@ const Checkout = () => {
   const { data: governorates } = useGetShippingGovernorates() as {
     data: Governorate[] | undefined;
   };
+  const { mutate: removeFromCart } = useRemoveFromCart();
   const govList: Governorate[] = Array.isArray(governorates) ? governorates : [];
   const [payment, setPayment] = useState<Payment>("cod");
 const subtotal = useMemo(() => {
@@ -74,17 +74,16 @@ const subtotal = useMemo(() => {
     fullName: "",
     email: "",
     phone: "",
-    city: "",
+    city: "1",
     address: "",
     notes: "",
   });
+console.log(form.city)
+const selectedGov = govList.find((g) => String(g.id) === form.city);
 
-  const selectedGov = govList.find((g) => String(g.id) === form.city);
-  const govFee = selectedGov ? Number(selectedGov.shipping_fee) || 0 : SHIPPING_FEE;
-  const shipping =
-    subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : govFee;
-  const total = Math.max(0, subtotal - discount) + shipping;
-
+const shipping = Number(selectedGov?.shipping_fee) || 50;
+const total = Math.max(0, subtotal - discount) + shipping;
+console.log(selectedGov)
   const valid = useMemo(
     () =>
       form.fullName.trim().length > 2 &&
@@ -320,7 +319,10 @@ const subtotal = useMemo(() => {
                     <option value="">اختر المحافظة</option>
                     {govList.map((g) => (
                       <option key={g.id} value={String(g.id)}>
-                        {g.name} {g.shipping_fee ? `— شحن ${g.shipping_fee} ج.م` : ""}
+                        {g.name}{" "}
+                        {g.shipping_fee
+                          ? `— شحن ${g.shipping_fee} ج.م`
+                          : ""}
                       </option>
                     ))}
                   </select>
@@ -420,7 +422,7 @@ const subtotal = useMemo(() => {
                 ))}
               </div>
 
-              {payment === "card" && (
+              {/* {payment === "card" && (
                 <div className="mt-5 p-4 rounded-xl bg-sand/40 border border-border space-y-3 animate-fade-in">
                   <Field
                     label="رقم البطاقة"
@@ -443,7 +445,7 @@ const subtotal = useMemo(() => {
                     />
                   </div>
                 </div>
-              )}
+              )} */}
             </section>
           </div>
 
@@ -460,7 +462,7 @@ const subtotal = useMemo(() => {
 
                   const src = typeof image === "string" ? image : image?.url;
                   return (
-                    <li key={item.id} className="flex gap-3">
+                    <li key={item.id} className="flex gap-3 items-start">
                       <div className="relative w-16 h-20 rounded-lg overflow-hidden bg-sand shrink-0">
                         <img
                           src={src}
@@ -476,13 +478,21 @@ const subtotal = useMemo(() => {
                           {item.name}
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {/* {item.variant.color} */}· مقاس{" "}
-                          {item.variant.volume}
+                          · مقاس {item.variant.volume}
                         </p>
                       </div>
-                      <span className="font-bold text-sm text-ink whitespace-nowrap">
-                        {Number(item.price) * item.quantity} ج.م
-                      </span>
+                      <div className="flex flex-col items-end gap-5">
+                        <span className="font-bold text-sm text-ink whitespace-nowrap">
+                          {Number(item.price) * item.quantity} ج.م
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(item.id)}
+                          className="text-[16px] text-muted-foreground hover:text-red-500 transition-colors"
+                        >
+                          حذف
+                        </button>
+                      </div>
                     </li>
                   );
                 })}

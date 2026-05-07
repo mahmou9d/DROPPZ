@@ -28,6 +28,7 @@ import { ForgotPassword } from "./pages/ForgotPassword.tsx";
 import OrderHistory from "./pages/OrderHistory.tsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import DeviceIDProvider from "./lib/DeviceIDProvider.tsx";
+import BannersSettingsPage from "./components/Bannerspage.tsx";
 
 const queryClient = new QueryClient();
 
@@ -97,6 +98,16 @@ const App = () => (
                   <ProtectedRoute>
                     <AdminLayout>
                       <Orderspage />
+                    </AdminLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/banners"
+                element={
+                  <ProtectedRoute>
+                    <AdminLayout>
+                      <BannersSettingsPage />
                     </AdminLayout>
                   </ProtectedRoute>
                 }

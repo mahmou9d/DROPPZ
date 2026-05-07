@@ -56,6 +56,12 @@ export const SidebarUI = ({
       label: "الطلبات",
       href: `/admin/orders`,
     },
+    {
+      id: "banners",
+      icon: Image,
+      label: "البنرات",
+      href: `/admin/banners`,
+    },
   ];
 
   const SidebarContent = () => (
