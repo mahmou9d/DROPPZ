@@ -496,7 +496,7 @@ const ProductDetailPage = () => {
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [addingVariantId, setAddingVariantId] = useState<number | null>(null);
   const [addedVariantId, setAddedVariantId] = useState<number | null>(null);
-
+  const [showSizeChart, setShowSizeChart] = useState(false);
   const variants = (product?.variants ?? []) as any[];
 
   // Unique colors (preserving order)
@@ -810,9 +810,9 @@ const ProductDetailPage = () => {
                           key={c}
                           whileTap={{ scale: 0.92 }}
                           onClick={() => {
-                            setSelectedColor(c)
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
+                            setSelectedColor(c);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
                           title={c}
                           aria-label={c}
                           className={`relative w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center
@@ -843,6 +843,59 @@ const ProductDetailPage = () => {
               {/* Sizes */}
               {sizeOptions.length > 0 && (
                 <div className="mb-2">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-sm font-bold text-foreground">المقاس</p>
+                    <button
+                      onClick={() => setShowSizeChart((v) => !v)}
+                      className="text-xs text-muted-foreground underline underline-offset-2 hover:text-burnt transition-colors"
+                    >
+                      {showSizeChart ? "إخفاء الدليل" : "دليل المقاسات"}
+                    </button>
+                  </div>
+
+                  {showSizeChart && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="mb-4 rounded-2xl bg-sand p-4 overflow-hidden"
+                    >
+                      <div className="grid grid-cols-5 gap-2 text-center">
+                        {[
+                          { size: "S", kg: "60–70" },
+                          { size: "M", kg: "70–80" },
+                          { size: "L", kg: "80–90" },
+                          { size: "XL", kg: "90–100" },
+                          { size: "2XL", kg: "100–115" },
+                        ].map(({ size, kg }) => (
+                          <div
+                            key={size}
+                            className={`rounded-xl border py-3 flex flex-col items-center gap-1.5
+              ${
+                selectedSize === size
+                  ? "border-burnt bg-burnt/5"
+                  : "border-border bg-card"
+              }`}
+                          >
+                            <span className="text-sm font-bold text-foreground">
+                              {size}
+                            </span>
+                            <div className="w-5 h-px bg-border" />
+                            <span className="text-[11px] text-muted-foreground leading-snug">
+                              {kg}
+                              <br />
+                              كجم
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground/60 text-center mt-3">
+                        الأرقام تقريبية وبتتفاوت حسب القطعة
+                      </p>
+                    </motion.div>
+                  )}
+
                   <p className="text-sm font-bold text-foreground mb-3">
                     المقاس
                   </p>
@@ -953,7 +1006,7 @@ const ProductDetailPage = () => {
               {/* Perks */}
               <div className="grid grid-cols-3 gap-3 pt-6 border-t border-border">
                 {[
-                  // { icon: Truck, label: "شحن مجاني", sub: "فوق 500 ج.م" },
+                  { icon: Truck, label: "معجبكش رجعه", sub: "استرجاع" },
                   { icon: RefreshCw, label: "استبدال", sub: "خلال 14 يوم" },
                   { icon: ShieldCheck, label: "دفع آمن", sub: "100%" },
                 ].map((p) => (
