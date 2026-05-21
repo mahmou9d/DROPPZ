@@ -40,7 +40,7 @@ type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
   const { mutate: addToCart } = useAddToCart();
-  const { data: items = [],isLoading } = useGetCartItems();
+  const { data: items = [],isLoading,isFetched } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
   const { data: governorates } = useGetShippingGovernorates() as {
@@ -96,8 +96,9 @@ const Checkout = () => {
       form.address.trim().length > 5,
     [form],
   );
-if (isLoading) return null;
-  if (items.length === 0) return <Navigate to="/products" replace />;
+if (isLoading || !isFetched) return null;
+
+if (items.length === 0) return <Navigate to="/products" replace />;
 
   const applyCoupon = () => {
     const code = coupon.trim().toUpperCase();
