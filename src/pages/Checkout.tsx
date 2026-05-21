@@ -40,7 +40,7 @@ type Payment = "cod" | "card" | "wallet";
 
 const Checkout = () => {
   const { mutate: addToCart } = useAddToCart();
-  const { data: items = [] } = useGetCartItems();
+  const { data: items = [],isLoading } = useGetCartItems();
   const navigate = useNavigate();
   const { mutateAsync: placeOrder } = usePlaceOrder();
   const { data: governorates } = useGetShippingGovernorates() as {
@@ -82,12 +82,12 @@ const Checkout = () => {
     address: "",
     notes: "",
   });
-  console.log(form.city);
+  // console.log(form.city);
   const selectedGov = govList.find((g) => String(g.id) === form.city);
 
   const shipping = Number(selectedGov?.shipping_fee) || 50;
   const total = Math.max(0, subtotal - discount) + shipping;
-  console.log(selectedGov);
+  // console.log(selectedGov);
   const valid = useMemo(
     () =>
       form.fullName.trim().length > 2 &&
@@ -96,7 +96,7 @@ const Checkout = () => {
       form.address.trim().length > 5,
     [form],
   );
-
+if (isLoading) return null;
   if (items.length === 0) return <Navigate to="/products" replace />;
 
   const applyCoupon = () => {

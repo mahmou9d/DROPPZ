@@ -544,7 +544,7 @@ const ProductDetailPage = () => {
     const first = variants[0];
     setSelectedColor((c) => c ?? ((first.color ?? "").trim() || null));
     setSelectedSize((s) => s ?? ((first.volume ?? "").trim() || null));
-  }, [product]);
+  }, [product, variants]);
 
   // Reset on product change
   useEffect(() => {
@@ -608,25 +608,6 @@ const ProductDetailPage = () => {
 
 const handleBuyNow = () => {
   if (!product) return;
-console.log("selectedColor:", selectedColor);
-console.log("selectedSize:", selectedSize);
-console.log("variants:", variants);
-console.log("selectedVariant:", selectedVariant);
-  if (colorOptions.length > 0 && !selectedColor) {
-    toast({ title: "من فضلك اختار اللون أولاً", variant: "destructive" });
-    return;
-  }
-
-  if (sizeOptions.length > 0 && !selectedSize) {
-    toast({ title: "من فضلك اختار المقاس أولاً", variant: "destructive" });
-    return;
-  }
-
-  // if (!selectedVariant) {
-  //   toast({ title: "من فضلك اختار المنتج أولاً", variant: "destructive" });
-  //   return;
-  // }
-
   addToCart(
     { variant_id: selectedVariant.id, quantity: qty },
     {
