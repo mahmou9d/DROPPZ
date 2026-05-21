@@ -96,6 +96,7 @@ const Checkout = () => {
       form.address.trim().length > 5,
     [form],
   );
+  console.log({ isLoading, isFetched, itemsLength: items.length });
 if (isLoading || !isFetched) return null;
 
 if (items.length === 0) return <Navigate to="/products" replace />;
