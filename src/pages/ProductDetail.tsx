@@ -606,12 +606,22 @@ const ProductDetailPage = () => {
     }, 600);
   };
 
-  const handleBuyNow = () => {
-    // if (!product || !selectedVariant) return;
-    addToCart({ variant_id: selectedVariant.id, quantity: qty });
-    navigate("/checkout");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+const handleBuyNow = () => {
+  if (!product || !selectedVariant) return;
+
+  addToCart(
+    { variant_id: selectedVariant.id, quantity: qty },
+    {
+      onSuccess: () => {
+        navigate("/checkout");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+      onError: () => {
+        toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
+      },
+    },
+  );
+};
   const handleShare = async () => {
     const url = window.location.href;
 
