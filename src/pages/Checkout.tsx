@@ -23,10 +23,12 @@ import { usePlaceOrder } from "@/hooks/usePayment";
 // import { cartAPI } from "@/api/cartApi";
 import { storage } from "@/lib/storage";
 import { fbTrack } from "@/lib/fbpixel";
-import { useAddToCart, useGetCartItems, useRemoveFromCart } from "@/hooks/useCart";
+import {
+  useAddToCart,
+  useGetCartItems,
+  useRemoveFromCart,
+} from "@/hooks/useCart";
 import { useGetShippingGovernorates } from "@/hooks/useDashboard";
-
-
 
 type Governorate = {
   id: number;
@@ -45,9 +47,11 @@ const Checkout = () => {
     data: Governorate[] | undefined;
   };
   const { mutate: removeFromCart } = useRemoveFromCart();
-  const govList: Governorate[] = Array.isArray(governorates) ? governorates : [];
+  const govList: Governorate[] = Array.isArray(governorates)
+    ? governorates
+    : [];
   const [payment, setPayment] = useState<Payment>("cod");
-const subtotal = useMemo(() => {
+  const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
       return sum + Number(item.price) * item.quantity;
     }, 0);
@@ -78,12 +82,12 @@ const subtotal = useMemo(() => {
     address: "",
     notes: "",
   });
-console.log(form.city)
-const selectedGov = govList.find((g) => String(g.id) === form.city);
+  console.log(form.city);
+  const selectedGov = govList.find((g) => String(g.id) === form.city);
 
-const shipping = Number(selectedGov?.shipping_fee) || 50;
-const total = Math.max(0, subtotal - discount) + shipping;
-console.log(selectedGov)
+  const shipping = Number(selectedGov?.shipping_fee) || 50;
+  const total = Math.max(0, subtotal - discount) + shipping;
+  console.log(selectedGov);
   const valid = useMemo(
     () =>
       form.fullName.trim().length > 2 &&
@@ -161,15 +165,31 @@ console.log(selectedGov)
         payment_method: paymentMap[payment],
         governorate_id: form.city,
       });
-// let bostaData = null;
-// if (res?.order_id) {
-//   try {
-//     bostaData = await createBostaShipment(res.order_id);
-//   } catch (bostaErr) {
-//     console.error("فشل إنشاء شحنة بوسطة، لكن الطلب تم تسجيله:", bostaErr);
-//     // لا توقف العملية هنا، حتى لا يضيع الطلب على العميل
-//   }
-// }
+
+      localStorage.setItem("next_step", String(res.next_step));
+      localStorage.setItem("order_id", String(res.order_id));
+      const orderId = String(res.order_id);
+      // if (values.payment_method === "cod") {
+
+      toast({
+        title: res.message || "تم تأكيد الطلب 🎉",
+        description:
+          "طلبك اتسجّل بنجاح وسيتم التواصل معك لتأكيد التفاصيل والشحن",
+        variant: "success",
+      });
+      setLoading(false);
+      window.location.href = "/?success=true&order=" + orderId;
+      return;
+      // }
+      // let bostaData = null;
+      // if (res?.order_id) {
+      //   try {
+      //     bostaData = await createBostaShipment(res.order_id);
+      //   } catch (bostaErr) {
+      //     console.error("فشل إنشاء شحنة بوسطة، لكن الطلب تم تسجيله:", bostaErr);
+      //     // لا توقف العملية هنا، حتى لا يضيع الطلب على العميل
+      //   }
+      // }
       // clear();
       fbTrack("Purchase", {
         content_ids: items.map((i) => String(i.product_id)),
@@ -182,12 +202,12 @@ console.log(selectedGov)
         currency: "EGP",
         order_id: res?.order_id,
       });
-// toast({
-//   title: "تم تأكيد الطلب 🎉",
-//   description: bostaData?.trackingNumber
-//     ? `طلبك رقم #${res?.order_id} مسجل برقم تتبع بوسطة: ${bostaData.trackingNumber}`
-//     : `طلبك رقم #${res?.order_id} اتسجّل بنجاح`,
-// });
+      // toast({
+      //   title: "تم تأكيد الطلب 🎉",
+      //   description: bostaData?.trackingNumber
+      //     ? `طلبك رقم #${res?.order_id} مسجل برقم تتبع بوسطة: ${bostaData.trackingNumber}`
+      //     : `طلبك رقم #${res?.order_id} اتسجّل بنجاح`,
+      // });
       navigate("/");
     } catch (err: any) {
       const msg =
@@ -320,9 +340,7 @@ console.log(selectedGov)
                     {govList.map((g) => (
                       <option key={g.id} value={String(g.id)}>
                         {g.name}{" "}
-                        {g.shipping_fee
-                          ? `— شحن ${g.shipping_fee} ج.م`
-                          : ""}
+                        {g.shipping_fee ? `— شحن ${g.shipping_fee} ج.م` : ""}
                       </option>
                     ))}
                   </select>

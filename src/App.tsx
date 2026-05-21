@@ -29,6 +29,7 @@ import OrderHistory from "./pages/OrderHistory.tsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import DeviceIDProvider from "./lib/DeviceIDProvider.tsx";
 import BannersSettingsPage from "./components/Bannerspage.tsx";
+import { PaymentPopup } from "./components/Paymentresult.tsx";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
             <PixelTracker />
             <CartDrawer />
             <WhatsAppButton />
+            <PaymentPopup />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/products" element={<Products />} />
