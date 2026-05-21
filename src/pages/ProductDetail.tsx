@@ -651,7 +651,7 @@ const handleBuyNow = () => {
       </div>
     );
 
-  if (isError || !product) return <Navigate to="/products" replace />;
+  // if (isError || !product) return <Navigate to="/products" replace />;
 
   if (!product.variants || product.variants.length === 0) {
     return (
