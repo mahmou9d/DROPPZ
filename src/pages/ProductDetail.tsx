@@ -483,7 +483,7 @@ const ProductDetailPage = () => {
   const { data: product, isLoading, isError } = useGetSingleProduct(productId);
   const { data: allData } = useGetProducts({ all: true });
   const { setCartOpen } = useCats();
-  const { mutate: addToCart } = useAddToCart();
+  const { mutateAsync: addToCart } = useAddToCart();
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
@@ -606,15 +606,15 @@ const ProductDetailPage = () => {
     }, 600);
   };
 
-const handleBuyNow = async () => {
+const handleBuyNow = async() => {
   if (!product) return;
-   try {
-     await addToCart({ variant_id: selectedVariant.id, quantity: qty }); // ← await
-     navigate("/checkout");
-     window.scrollTo({ top: 0, behavior: "smooth" });
-   } catch {
-     toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
-   }
+ try {
+   await addToCart({ variant_id: selectedVariant.id, quantity: qty });
+   navigate("/checkout");
+   window.scrollTo({ top: 0, behavior: "smooth" });
+ } catch {
+   toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
+ }
 };
   const handleShare = async () => {
     const url = window.location.href;

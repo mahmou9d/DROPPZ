@@ -97,9 +97,9 @@ const Checkout = () => {
     [form],
   );
   console.log({ isLoading, isFetched, itemsLength: items.length });
-if (isLoading || !isFetched) return null;
+// if (isLoading || !isFetched) return null;
 
-if (items.length === 0) return <Navigate to="/products" replace />;
+// if (items.length === 0) return <Navigate to="/products" replace />;
 
   const applyCoupon = () => {
     const code = coupon.trim().toUpperCase();

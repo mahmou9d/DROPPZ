@@ -136,7 +136,7 @@ function CodSuccessModal({ onClose }: { onClose: () => void }) {
               تم حجز الطلب
             </h3>
             <p className="text-[0.8rem] text-green-600 m-0 font-medium">
-              تم حجز طلبك بنجاح
+              طلبك اتسجّل بنجاح وسيتم التواصل معك لتأكيد التفاصيل والشحن
             </p>
           </div>
         </div>

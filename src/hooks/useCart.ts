@@ -27,8 +27,8 @@ export const useAddToCart = () => {
 
   return useMutation({
     mutationFn: (payload: AddToCartRequest) => cartAPI.addToCart(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: cartKeys.items() });
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: cartKeys.items() });
     },
     onError: (error: AxiosError<ErrorResponse>) => {
       // console.error("Add to cart failed:", error?.response?.data?.detail);
