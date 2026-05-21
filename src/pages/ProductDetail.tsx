@@ -608,7 +608,10 @@ const ProductDetailPage = () => {
 
 const handleBuyNow = () => {
   if (!product) return;
-
+console.log("selectedColor:", selectedColor);
+console.log("selectedSize:", selectedSize);
+console.log("variants:", variants);
+console.log("selectedVariant:", selectedVariant);
   if (colorOptions.length > 0 && !selectedColor) {
     toast({ title: "من فضلك اختار اللون أولاً", variant: "destructive" });
     return;
