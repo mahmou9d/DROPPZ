@@ -607,16 +607,27 @@ const ProductDetailPage = () => {
   };
 
 const handleBuyNow = () => {
-  if (!product || !selectedVariant) {
-    console.log("guard hit", { product, selectedVariant });
+  if (!product) return;
+
+  if (colorOptions.length > 0 && !selectedColor) {
+    toast({ title: "من فضلك اختار اللون أولاً", variant: "destructive" });
     return;
   }
+
+  if (sizeOptions.length > 0 && !selectedSize) {
+    toast({ title: "من فضلك اختار المقاس أولاً", variant: "destructive" });
+    return;
+  }
+
+  // if (!selectedVariant) {
+  //   toast({ title: "من فضلك اختار المنتج أولاً", variant: "destructive" });
+  //   return;
+  // }
 
   addToCart(
     { variant_id: selectedVariant.id, quantity: qty },
     {
       onSuccess: () => {
-        console.log("success → navigating");
         navigate("/checkout");
         window.scrollTo({ top: 0, behavior: "smooth" });
       },
