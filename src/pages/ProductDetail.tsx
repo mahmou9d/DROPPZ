@@ -607,16 +607,21 @@ const ProductDetailPage = () => {
   };
 
 const handleBuyNow = () => {
-  if (!product || !selectedVariant) return;
+  if (!product || !selectedVariant) {
+    console.log("guard hit", { product, selectedVariant });
+    return;
+  }
 
   addToCart(
     { variant_id: selectedVariant.id, quantity: qty },
     {
       onSuccess: () => {
+        console.log("success → navigating");
         navigate("/checkout");
         window.scrollTo({ top: 0, behavior: "smooth" });
       },
-      onError: () => {
+      onError: (err) => {
+        console.log("error", err);
         toast({ title: "حصل خطأ، حاول تاني", variant: "destructive" });
       },
     },
