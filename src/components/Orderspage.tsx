@@ -25,6 +25,7 @@ import {
   Eye,
   AlertCircle,
   MoreVertical,
+  Loader2,
 } from "lucide-react";
 
 // ── status config ────────────────────────────────────────────────────────────
@@ -455,7 +456,7 @@ function OrderCard({
                   >
                     {patching ? (
                       <>
-                        <span className="animate-spin">↻</span> جارٍ الحفظ...
+                        <Loader2 className="w-4 h-4 animate-spin" /> جارٍ الحفظ...
                       </>
                     ) : (
                       "حفظ"
@@ -1123,9 +1124,7 @@ export default function OrdersPage() {
                                       >
                                         {patching ? (
                                           <>
-                                            <span className="animate-spin">
-                                              ↻
-                                            </span>{" "}
+                                            <Loader2 className="w-4 h-4 animate-spin" />{" "}
                                             جارٍ الحفظ...
                                           </>
                                         ) : (

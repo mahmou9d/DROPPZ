@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { GalleryImage, Variant } from "@/type/type";
 import { useProductPage } from "@/hooks/Useproductpage";
 import { toast } from "@/hooks/use-toast";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Loader2 } from "lucide-react";
 import AdminCategoryDropdown, { ConfirmDelete, ImgGallery, Spinner, VRow } from "./ComponetsProductsPage";
 import { Btn, Select } from "./Adminui";
 
@@ -658,7 +658,7 @@ export default function ProductsPage() {
       {/* ── Grid ── */}
       {loadingProducts ? (
         <div className="flex items-center justify-center gap-2 text-[16px] text-gray-500 py-16">
-          <span className="w-4 h-4 rounded-full border-2 border-[#fff] border-t-transparent animate-spin" />
+          <Loader2 className="w-4 h-4 animate-spin" />
           جارٍ التحميل...
         </div>
       ) : products.length === 0 ? (
@@ -997,7 +997,10 @@ export default function ProductsPage() {
         isArabic={isArabic}
       >
         {loadingSingle && pid && (
-          <p className="text-[16px] text-gray-500 mb-3">جارٍ التحميل...</p>
+          <div className="flex items-center gap-2 text-[16px] text-gray-500 mb-3">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            جارٍ التحميل...
+          </div>
         )}
         {pid && (
           <>
@@ -1273,6 +1276,12 @@ export default function ProductsPage() {
         wide
         isArabic={isArabic}
       >
+        {varPid && loadingVarProduct && (
+          <div className="flex items-center gap-2 text-[16px] text-gray-500 py-6">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            جارٍ التحميل...
+          </div>
+        )}
         {varPid &&
           !loadingVarProduct &&
           (varProduct?.variants ?? []).length === 0 && (

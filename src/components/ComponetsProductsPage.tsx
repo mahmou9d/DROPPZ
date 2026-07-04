@@ -10,7 +10,7 @@ import { ErrorResponse } from "@/type/type";
 import { AxiosError } from "axios";
 import { GalleryImage, Volume } from "@/type/type";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { Btn, Card, Input, Sec } from "./Adminui";
 export const MAX_IMG_BYTES = 3 * 1024 * 1024;
 
@@ -20,7 +20,7 @@ export function Spinner({ label }: { label: string }) {
     <div
       className={`mb-2 flex items-center gap-1.5 text-[16px] flex-row-reverse justify-end text-gray-400`}
     >
-      <span className="inline-block w-4 h-4 rounded-full border-2 border-[#fff] border-t-transparent animate-spin flex-shrink-0" />
+      <Loader2 className="w-4 h-4 animate-spin flex-shrink-0" />
       {label}
     </div>
   );
@@ -75,8 +75,8 @@ export function ImgGallery({
   const fileRef = useRef<HTMLInputElement>(null);
   const { mutateAsync: uploadImg, isPending: uploading } =
     useAddImageVariantsProduct();
-  const { mutate: deleteImg } = useDeleteThumbnail();
-  const { mutate: setThumb } = useSetThumbnail();
+  const { mutate: deleteImg, isPending: deleting } = useDeleteThumbnail();
+  const { mutate: setThumb, isPending: settingThumb } = useSetThumbnail();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   const handleAdd = async (f: File) => {
@@ -188,16 +188,24 @@ export function ImgGallery({
                 <button
                   title={"تعيين كصورة رئيسية"}
                   onClick={() => handleSetThumb(img.id)}
-                  className="text-[15px] font-bold bg-amber-600 text-white border-none rounded-[3px] px-1.5 py-0.5 cursor-pointer -wider"
+                  disabled={settingThumb}
+                  className="text-[15px] font-bold bg-amber-600 text-white border-none rounded-[3px] px-1.5 py-0.5 cursor-pointer -wider flex items-center gap-1 disabled:opacity-60"
                 >
+                  {settingThumb ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : null}
                   {"الصورة الرئيسية"}
                 </button>
               )}
               <button
                 title={"حذف الصورة"}
                 onClick={() => handleDelete(img.id)}
-                className="text-[15px] font-bold bg-red-500 text-white border-none rounded-[3px] px-1.5 py-0.5 cursor-pointer -wider"
+                disabled={deleting}
+                className="text-[15px] font-bold bg-red-500 text-white border-none rounded-[3px] px-1.5 py-0.5 cursor-pointer -wider flex items-center gap-1 disabled:opacity-60"
               >
+                {deleting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : null}
                 {"حذف"}
               </button>
             </div>
@@ -214,9 +222,13 @@ export function ImgGallery({
               : "cursor-pointer hover:bg-white/10 hover:border-white/20 transition-colors"
           }`}
         >
-          <span className="text-[16px] font-bold -wider text-gray-500">
-            {uploading ? "..." : "إضافة صورة"}
-          </span>
+          {uploading ? (
+            <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+          ) : (
+            <span className="text-[16px] font-bold -wider text-gray-500">
+              {"إضافة صورة"}
+            </span>
+          )}
           {!uploading && (
             <span className="text-[16px] text-gray-600 font-semibold">
               {"الحد الأقصى للحجم: 2 ميجابايت"}

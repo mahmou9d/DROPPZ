@@ -13,7 +13,7 @@ import {
 import { Banner, ErrorResponse } from "@/type/type";
 import { toast } from "@/hooks/use-toast";
 import { AxiosError } from "axios";
-import { RefreshCw, AlertCircle } from "lucide-react";
+import { RefreshCw, AlertCircle, Loader2 } from "lucide-react";
 
 // ─── Image Size Limit ─────────────────────────────────────────────────────────
 const MAX_IMAGE_SIZE_MB = 3;
@@ -83,8 +83,12 @@ export default function BannersSettingsPage() {
   return (
     <div dir="rtl" className="w-full">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-white mb-2">البانرات والإعدادات</h1>
-        <p className="text-gray-400 text-sm">إدارة البانرات والمحافظات وإعدادات الموقع</p>
+        <h1 className="text-3xl font-bold text-white mb-2">
+          البانرات والإعدادات
+        </h1>
+        <p className="text-gray-400 text-sm">
+          إدارة البانرات والمحافظات وإعدادات الموقع
+        </p>
       </div>
 
       <div className="bg-[#1a1d29] rounded-2xl border border-white/10 overflow-hidden max-w-[860px]">
@@ -152,7 +156,9 @@ function BannersTab() {
   const [newIsActive, setNewIsActive] = useState(true);
 
   const [desktopImage, setDesktopImage] = useState<File | null>(null);
-  const [desktopPreviewUrl, setDesktopPreviewUrl] = useState<string | null>(null);
+  const [desktopPreviewUrl, setDesktopPreviewUrl] = useState<string | null>(
+    null,
+  );
   const desktopFileInputRef = useRef<HTMLInputElement>(null);
 
   const [mobileImage, setMobileImage] = useState<File | null>(null);
@@ -160,16 +166,23 @@ function BannersTab() {
   const mobileFileInputRef = useRef<HTMLInputElement>(null);
 
   const [editDesktopImage, setEditDesktopImage] = useState<File | null>(null);
-  const [editDesktopPreview, setEditDesktopPreview] = useState<string | null>(null);
+  const [editDesktopPreview, setEditDesktopPreview] = useState<string | null>(
+    null,
+  );
   const editDesktopFileInputRef = useRef<HTMLInputElement>(null);
 
   const [editMobileImage, setEditMobileImage] = useState<File | null>(null);
-  const [editMobilePreview, setEditMobilePreview] = useState<string | null>(null);
+  const [editMobilePreview, setEditMobilePreview] = useState<string | null>(
+    null,
+  );
   const editMobileFileInputRef = useRef<HTMLInputElement>(null);
 
   const validateImageSize = (file: File): boolean => {
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      notify(`حجم الصورة يجب أن يكون أقل من ${MAX_IMAGE_SIZE_MB} ميجا`, "error");
+      notify(
+        `حجم الصورة يجب أن يكون أقل من ${MAX_IMAGE_SIZE_MB} ميجا`,
+        "error",
+      );
       return false;
     }
     return true;
@@ -243,8 +256,10 @@ function BannersTab() {
     setEditDesktopPreview(null);
     setEditMobileImage(null);
     setEditMobilePreview(null);
-    if (editDesktopFileInputRef.current) editDesktopFileInputRef.current.value = "";
-    if (editMobileFileInputRef.current) editMobileFileInputRef.current.value = "";
+    if (editDesktopFileInputRef.current)
+      editDesktopFileInputRef.current.value = "";
+    if (editMobileFileInputRef.current)
+      editMobileFileInputRef.current.value = "";
   };
 
   const handleEditSave = (id: number) => {
@@ -310,7 +325,9 @@ function BannersTab() {
 
       {showCreateForm && (
         <div className="mb-5 p-5 border border-white/10 rounded-2xl bg-[#0f1117]">
-          <p className="text-sm font-bold text-gray-400 mb-4 uppercase">بانر جديد</p>
+          <p className="text-sm font-bold text-gray-400 mb-4 uppercase">
+            بانر جديد
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div>
               <label className="text-sm text-gray-400 mb-1.5 block font-bold">
@@ -337,7 +354,9 @@ function BannersTab() {
               />
             </div>
             <div>
-              <label className="text-sm text-gray-400 mb-1.5 block font-bold">الرابط</label>
+              <label className="text-sm text-gray-400 mb-1.5 block font-bold">
+                الرابط
+              </label>
               <input
                 className={inputClass}
                 value={newLink}
@@ -346,7 +365,9 @@ function BannersTab() {
               />
             </div>
             <div>
-              <label className="text-sm text-gray-400 mb-1.5 block font-bold">الترتيب</label>
+              <label className="text-sm text-gray-400 mb-1.5 block font-bold">
+                الترتيب
+              </label>
               <input
                 type="number"
                 min={1}
@@ -357,7 +378,10 @@ function BannersTab() {
             </div>
             <div className="flex items-end gap-3 pb-1">
               <label className="text-sm text-gray-400 font-bold">مفعل</label>
-              <Toggle checked={newIsActive} onChange={() => setNewIsActive((v) => !v)} />
+              <Toggle
+                checked={newIsActive}
+                onChange={() => setNewIsActive((v) => !v)}
+              />
             </div>
           </div>
 
@@ -416,9 +440,15 @@ function BannersTab() {
             <button
               onClick={handleCreate}
               disabled={creating || !desktopImage || !mobileImage}
-              className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50 hover:opacity-90 transition-opacity"
+              className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50 hover:opacity-90 transition-opacity flex items-center gap-2"
             >
-              {creating ? "جاري الحفظ..." : "حفظ"}
+              {creating ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> جاري الحفظ...
+                </>
+              ) : (
+                "حفظ"
+              )}
             </button>
             <button
               onClick={resetCreateForm}
@@ -480,7 +510,10 @@ function BannersTab() {
                     {banner.title_en || "—"}
                   </p>
                   {banner.title_ar && (
-                    <p className="text-xs text-white/70 leading-tight mt-0.5" dir="rtl">
+                    <p
+                      className="text-xs text-white/70 leading-tight mt-0.5"
+                      dir="rtl"
+                    >
                       {banner.title_ar}
                     </p>
                   )}
@@ -525,7 +558,10 @@ function BannersTab() {
                             className={inputClass}
                             value={editFields.title_en}
                             onChange={(e) =>
-                              setEditFields((f) => ({ ...f, title_en: e.target.value }))
+                              setEditFields((f) => ({
+                                ...f,
+                                title_en: e.target.value,
+                              }))
                             }
                             dir="ltr"
                           />
@@ -538,7 +574,10 @@ function BannersTab() {
                             className={inputClass}
                             value={editFields.title_ar}
                             onChange={(e) =>
-                              setEditFields((f) => ({ ...f, title_ar: e.target.value }))
+                              setEditFields((f) => ({
+                                ...f,
+                                title_ar: e.target.value,
+                              }))
                             }
                             dir="rtl"
                           />
@@ -551,7 +590,10 @@ function BannersTab() {
                             className={inputClass}
                             value={editFields.link}
                             onChange={(e) =>
-                              setEditFields((f) => ({ ...f, link: e.target.value }))
+                              setEditFields((f) => ({
+                                ...f,
+                                link: e.target.value,
+                              }))
                             }
                           />
                         </div>
@@ -565,16 +607,24 @@ function BannersTab() {
                             className={inputClass}
                             value={editFields.order}
                             onChange={(e) =>
-                              setEditFields((f) => ({ ...f, order: Number(e.target.value) }))
+                              setEditFields((f) => ({
+                                ...f,
+                                order: Number(e.target.value),
+                              }))
                             }
                           />
                         </div>
                         <div className="flex items-end gap-3 pb-1">
-                          <label className="text-sm text-gray-400 font-bold">مفعل</label>
+                          <label className="text-sm text-gray-400 font-bold">
+                            مفعل
+                          </label>
                           <Toggle
                             checked={editFields.is_active}
                             onChange={() =>
-                              setEditFields((f) => ({ ...f, is_active: !f.is_active }))
+                              setEditFields((f) => ({
+                                ...f,
+                                is_active: !f.is_active,
+                              }))
                             }
                           />
                         </div>
@@ -677,9 +727,16 @@ function BannersTab() {
                         <button
                           onClick={() => handleEditSave(banner.id)}
                           disabled={patching}
-                          className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50 hover:opacity-90 transition-opacity"
+                          className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50 hover:opacity-90 transition-opacity flex items-center gap-2"
                         >
-                          {patching ? "جاري الحفظ..." : "حفظ"}
+                          {patching ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" /> جاري
+                              الحفظ...
+                            </>
+                          ) : (
+                            "حفظ"
+                          )}
                         </button>
                         <button
                           onClick={() => setEditingId(null)}
@@ -709,8 +766,16 @@ function BannersTab() {
                         disabled={deleting && deletingId === banner.id}
                         className="text-sm font-bold text-red-400 bg-red-500/10 border border-red-500/20 px-4 py-2 rounded-xl hover:bg-red-500/20 transition-all flex items-center gap-2 disabled:opacity-50"
                       >
-                        <span>🗑</span>{" "}
-                        {deleting && deletingId === banner.id ? "جاري الحذف..." : "حذف"}
+                        {deleting && deletingId === banner.id ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" /> جاري
+                            الحذف...
+                          </>
+                        ) : (
+                          <>
+                            <span>🗑</span> حذف
+                          </>
+                        )}
                       </button>
                     </div>
                   )}
@@ -797,7 +862,9 @@ function GovernoratesTab() {
       </div>
     );
   if (isError)
-    return <p className="text-sm text-red-400 font-medium">حدث خطأ في التحميل</p>;
+    return (
+      <p className="text-sm text-red-400 font-medium">حدث خطأ في التحميل</p>
+    );
 
   return (
     <div>
@@ -851,7 +918,10 @@ function GovernoratesTab() {
                 className={inputClass}
                 value={newFields.shipping_fee}
                 onChange={(e) =>
-                  setNewFields((f) => ({ ...f, shipping_fee: Number(e.target.value) }))
+                  setNewFields((f) => ({
+                    ...f,
+                    shipping_fee: Number(e.target.value),
+                  }))
                 }
               />
             </div>
@@ -860,9 +930,15 @@ function GovernoratesTab() {
             <button
               onClick={handleCreate}
               disabled={posting}
-              className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50"
+              className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50 flex items-center gap-2"
             >
-              {posting ? "جاري الحفظ..." : "حفظ"}
+              {posting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> جاري الحفظ...
+                </>
+              ) : (
+                "حفظ"
+              )}
             </button>
             <button
               onClick={() => setShowCreate(false)}
@@ -898,7 +974,10 @@ function GovernoratesTab() {
                         className={inputClass}
                         value={editFields.name_en}
                         onChange={(e) =>
-                          setEditFields((f) => ({ ...f, name_en: e.target.value }))
+                          setEditFields((f) => ({
+                            ...f,
+                            name_en: e.target.value,
+                          }))
                         }
                         dir="ltr"
                       />
@@ -911,7 +990,10 @@ function GovernoratesTab() {
                         className={inputClass}
                         value={editFields.name_ar}
                         onChange={(e) =>
-                          setEditFields((f) => ({ ...f, name_ar: e.target.value }))
+                          setEditFields((f) => ({
+                            ...f,
+                            name_ar: e.target.value,
+                          }))
                         }
                         dir="rtl"
                       />
@@ -935,11 +1017,16 @@ function GovernoratesTab() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 mb-4">
-                    <label className="text-sm text-gray-400 font-bold">مفعل</label>
+                    <label className="text-sm text-gray-400 font-bold">
+                      مفعل
+                    </label>
                     <Toggle
                       checked={editFields.is_active}
                       onChange={() =>
-                        setEditFields((f) => ({ ...f, is_active: !f.is_active }))
+                        setEditFields((f) => ({
+                          ...f,
+                          is_active: !f.is_active,
+                        }))
                       }
                     />
                   </div>
@@ -947,9 +1034,16 @@ function GovernoratesTab() {
                     <button
                       onClick={() => handleEditSave(gov.id)}
                       disabled={patching}
-                      className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50"
+                      className="h-10 px-6 bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white rounded-xl text-sm font-bold disabled:opacity-50 flex items-center gap-2"
                     >
-                      {patching ? "جاري الحفظ..." : "حفظ"}
+                      {patching ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" /> جاري
+                          الحفظ...
+                        </>
+                      ) : (
+                        "حفظ"
+                      )}
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
@@ -962,7 +1056,9 @@ function GovernoratesTab() {
               ) : (
                 <div className="flex items-center gap-4 p-4 bg-[#0f1117] flex-wrap">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-white">{gov.name_ar}</p>
+                    <p className="text-sm font-bold text-white">
+                      {gov.name_ar}
+                    </p>
                     <p className="text-xs text-gray-500">{gov.name_en}</p>
                   </div>
                   <span className="text-sm font-bold text-[#c9a84c]">
@@ -988,7 +1084,8 @@ function GovernoratesTab() {
 // ─── Settings Tab ─────────────────────────────────────────────────────────────
 function SettingsTab() {
   const { data, isLoading, isError } = useGetDashboardSettings();
-  const { mutate: patchSettings, isPending: patching } = usePatchDashboardSettings();
+  const { mutate: patchSettings, isPending: patching } =
+    usePatchDashboardSettings();
 
   const [announcementTextEn, setAnnouncementTextEn] = useState("");
   const [announcementTextAr, setAnnouncementTextAr] = useState("");
@@ -1033,13 +1130,17 @@ function SettingsTab() {
       </div>
     );
   if (isError)
-    return <p className="text-sm text-red-400 font-medium">حدث خطأ في التحميل</p>;
+    return (
+      <p className="text-sm text-red-400 font-medium">حدث خطأ في التحميل</p>
+    );
 
   return (
     <div className="flex flex-col gap-5">
       <div className="border border-white/10 rounded-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 bg-[#0f1117] border-b border-white/10">
-          <p className="text-sm font-bold text-gray-400 uppercase">شريط الإعلان</p>
+          <p className="text-sm font-bold text-gray-400 uppercase">
+            شريط الإعلان
+          </p>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-500">
               {isAnnouncementActive ? "مفعل" : "غير مفعل"}
@@ -1106,7 +1207,10 @@ function SettingsTab() {
 
           <div>
             <label className="text-sm text-gray-400 mb-1.5 block font-bold">
-              رابط الإعلان <span className="text-gray-600 font-normal text-sm">(اختياري)</span>
+              رابط الإعلان{" "}
+              <span className="text-gray-600 font-normal text-sm">
+                (اختياري)
+              </span>
             </label>
             <input
               className={inputClass}

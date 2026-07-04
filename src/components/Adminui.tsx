@@ -1,4 +1,5 @@
 
+import { Loader2 } from "lucide-react";
 
 export const P = ({ t, s }: { t: string; s?: string }) => (
   <div className="mb-[26px]">
@@ -125,7 +126,12 @@ export function Btn({
       `}
       {...p}
     >
-      {loading ? "جارٍ التحميل..." : children}
+      {loading ? (
+        <span className="flex items-center gap-1.5">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          {children}
+        </span>
+      ) : children}
     </button>
   );
 }
