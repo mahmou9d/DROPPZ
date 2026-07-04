@@ -14,6 +14,8 @@ import {
   ReviewsDataRes,
   Banner,
   SiteSettings,
+  Notification,
+  AnalyticsResponse,
 } from "../type/type";
 import { publicClient } from "@/lib/publicClient";
 type OrderFilters = {
@@ -53,7 +55,7 @@ export const dashboardAPI = {
     const { data } = await apiClient.get<TopSellingResponse>(
       "/charts/products/top-selling/",
     );
-    return data 
+    return data;
   },
 
   patchOrders: async (payload: {
@@ -78,7 +80,7 @@ export const dashboardAPI = {
     const { data } = await apiClient.get<LowStockResponse>(
       "/charts/products/low/",
     );
-    return data 
+    return data;
   },
 
   getCategories: async (params?: {
@@ -197,7 +199,7 @@ export const dashboardAPI = {
         headers: { "Content-Type": "multipart/form-data" },
       },
     );
-    
+
     return data;
   },
 
@@ -264,5 +266,26 @@ export const dashboardAPI = {
       payload,
     );
     return data;
+  },
+  getAnalytics: async (): Promise<AnalyticsResponse> => {
+    const { data } = await apiClient.get<AnalyticsResponse>(
+      "/dashboard/analytics/",
+    );
+    return data;
+  },
+  // ─── Notifications ─────────────────────────────────────────────────────────
+  getNotifications: async (): Promise<Notification[]> => {
+    const { data } = await apiClient.get<Notification[]>(
+      "/dashboard/notifications/",
+    );
+    return data;
+  },
+
+  markNotificationAsRead: async (id: number): Promise<void> => {
+    await apiClient.post(`/dashboard/notifications/${id}/mark-read/`);
+  },
+
+  markAllNotificationsAsRead: async (): Promise<void> => {
+    await apiClient.post("/dashboard/notifications/mark-read/");
   },
 };

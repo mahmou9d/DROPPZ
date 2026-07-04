@@ -40,6 +40,7 @@ const Navbar = () => {
 const navgate = useNavigate();
    const { isAuthenticated, logout } = useAuth();
    const count = items.reduce((acc, item) => acc + item.quantity, 0);
+   const userRole = localStorage.getItem("userRole");
   return (
     <header className="sticky top-0 z-50 bg-cream/80 backdrop-blur-lg border-b border-border/50">
       <div className="container flex items-center justify-between h-16 md:h-20">
@@ -106,7 +107,7 @@ const navgate = useNavigate();
               <User className="w-5 h-5" />
             </Link>
           )}
-          {localStorage.getItem("role") === "true" && (
+          {userRole === "true" && (
             <Link
               to="/admin"
               className="text-ink hover:text-burnt transition-colors"

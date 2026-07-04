@@ -11,22 +11,80 @@ import {
   Users,
   TrendingUp,
   TrendingDown,
+  GitCompare,
 } from "lucide-react";
 import {
   useGetStatusCount,
   useGetTopSelling,
   useGetSalesOrders,
+  useGetAnalytics,
 } from "@/hooks/useDashboard";
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+} from "recharts";
+
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+  metric,
+  comparisonValue,
+  showComparison,
+}: any) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    const value = payload[0].value;
+    return (
+      <div className="bg-[#0f1117] border border-white/10 p-4 rounded-xl shadow-2xl text-right">
+        <p className="text-xs text-gray-400 font-bold mb-1">{label}</p>
+        <p className="text-lg font-extrabold text-white">
+          {metric === "revenue"
+            ? `LE ${Number(value).toLocaleString()}`
+            : `${value} طلب`}
+        </p>
+        {metric === "revenue" && data.order_count !== undefined && (
+          <p className="text-xs text-gray-500 mt-1">{data.order_count} طلبات</p>
+        )}
+        {metric === "orders" && data.total_revenue !== undefined && (
+          <p className="text-xs text-gray-500 mt-1">
+            الإيراد: LE {Number(data.total_revenue).toLocaleString()}
+          </p>
+        )}
+        {showComparison && comparisonValue != null && (
+          <p className="text-xs text-amber-400 mt-2 pt-2 border-t border-white/5">
+            الفترة السابقة:{" "}
+            {metric === "revenue"
+              ? `LE ${Number(comparisonValue).toLocaleString()}`
+              : `${comparisonValue} طلب`}
+          </p>
+        )}
+      </div>
+    );
+  }
+  return null;
+};
 
 export default function OverviewPage() {
   const { data: stats, isLoading: l1 } = useGetStatusCount();
   const { data: topSellingData, isLoading: l3 } = useGetTopSelling();
   const { data: salesData } = useGetSalesOrders();
+  const { data: analyticsData, isLoading: lAnalytics } = useGetAnalytics();
 
-  const loading = l1 || l3;
+  const loading = l1 || l3 || lAnalytics;
 
-  const [hoveredBar, setHoveredBar] = useState<number | null>(null);
-  const [chartView, setChartView] = useState<"sales" | "orders">("sales");
+  const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("daily");
+  const [metric, setMetric] = useState<"revenue" | "orders">("revenue");
+  const [summaryPeriod, setSummaryPeriod] = useState<
+    "all" | "today" | "this_week" | "this_month"
+  >("all");
+  const [showComparison, setShowComparison] = useState(false);
 
   const orders = stats?.orders;
   const totalOrders = orders?.total ?? null;
@@ -34,73 +92,302 @@ export default function OverviewPage() {
   const totalUsers = stats?.users ?? null;
   const totalSales = stats?.sales ?? null;
 
+  const formatXAxisLabel = (value: string) => {
+    if (!value) return "";
+    try {
+      if (period === "daily") {
+        const date = new Date(value);
+        return date.toLocaleDateString("ar-EG", {
+          weekday: "short",
+          day: "numeric",
+        });
+      }
+      if (period === "weekly") {
+        const date = new Date(value);
+        return `أسـبوع ${date.toLocaleDateString("ar-EG", { month: "numeric", day: "numeric" })}`;
+      }
+      if (period === "monthly") {
+        const [year, month] = value.split("-");
+        const date = new Date(Number(year), Number(month) - 1, 1);
+        return date.toLocaleDateString("ar-EG", { month: "long" });
+      }
+    } catch (e) {
+      return value;
+    }
+    return value;
+  };
+
+  // NEW: pulls the matching "previous period" total for the current period+metric
+  // from analyticsData.summary (yesterday / last_week / last_month)
+  const getComparisonValue = () => {
+    if (!analyticsData?.summary) return null;
+    const { summary } = analyticsData;
+    const source =
+      period === "daily"
+        ? summary.yesterday
+        : period === "weekly"
+          ? summary.last_week
+          : summary.last_month;
+    if (!source) return null;
+    return metric === "revenue" ? source.total_revenue : source.order_count;
+  };
+
+  const comparisonValue = getComparisonValue();
+
+  const getActiveChartData = () => {
+    if (!analyticsData?.charts) return [];
+    const chartData = analyticsData.charts[period] || [];
+    return chartData.map((item: any) => ({
+      ...item,
+      formattedDate: formatXAxisLabel(
+        period === "daily"
+          ? item.date
+          : period === "weekly"
+            ? item.week
+            : item.month,
+      ),
+      value: metric === "revenue" ? item.total_revenue : item.order_count,
+    }));
+  };
+
+  const activeChartData = getActiveChartData();
+
+  const getSummaryForPeriod = () => {
+    if (!analyticsData?.summary) return null;
+    const { summary } = analyticsData;
+    if (period === "daily") {
+      return {
+        current: summary.today,
+        previous: summary.yesterday,
+        change: summary.today_vs_yesterday,
+        title: "اليوم مقارنة بأمس",
+      };
+    }
+    if (period === "weekly") {
+      return {
+        current: summary.this_week,
+        previous: summary.last_week,
+        change: summary.this_week_vs_last_week,
+        title: "هذا الأسبوع مقارنة بالأسبوع الماضي",
+      };
+    }
+    return {
+      current: summary.this_month,
+      previous: summary.last_month,
+      change: summary.this_month_vs_last_month,
+      title: "هذا الشهر مقارنة بالشهر الماضي",
+    };
+  };
+
+  const activeSummary = getSummaryForPeriod();
+
+  const getSummaryMetrics = () => {
+    if (summaryPeriod === "all") {
+      const overallAov =
+        totalSales && totalOrders
+          ? Number(totalSales) / Number(totalOrders)
+          : 0;
+      return {
+        sales:
+          totalSales != null
+            ? `LE ${Number(totalSales).toLocaleString()}`
+            : "…",
+        orders:
+          totalOrders != null ? Number(totalOrders).toLocaleString() : "…",
+        aov: overallAov
+          ? `LE ${Number(overallAov).toLocaleString(undefined, { maximumFractionDigits: 1 })}`
+          : "…",
+        salesChange: null,
+        ordersChange: null,
+        aovChange: null,
+        salesTrend: "up" as const,
+        ordersTrend: "up" as const,
+        aovTrend: "up" as const,
+        changeLabel: "",
+      };
+    }
+
+    const summary = analyticsData?.summary;
+    if (!summary) {
+      return {
+        sales: "…",
+        orders: "…",
+        aov: "…",
+        salesChange: null,
+        ordersChange: null,
+        aovChange: null,
+        salesTrend: "up" as const,
+        ordersTrend: "up" as const,
+        aovTrend: "up" as const,
+        changeLabel: "",
+      };
+    }
+
+    if (summaryPeriod === "today") {
+      const current = summary.today;
+      const change = summary.today_vs_yesterday;
+      return {
+        sales: `LE ${Number(current?.total_revenue || 0).toLocaleString()}`,
+        orders: (current?.order_count ?? 0).toLocaleString(),
+        aov: `LE ${Number(current?.average_order_value || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}`,
+        salesChange: change?.revenue_change_percentage,
+        ordersChange: change?.order_count_change_percentage,
+        aovChange: change?.aov_change_percentage,
+        salesTrend:
+          (change?.revenue_change_percentage ?? 0) >= 0
+            ? ("up" as const)
+            : ("down" as const),
+        ordersTrend:
+          (change?.order_count_change_percentage ?? 0) >= 0
+            ? ("up" as const)
+            : ("down" as const),
+        aovTrend:
+          (change?.aov_change_percentage ?? 0) >= 0
+            ? ("up" as const)
+            : ("down" as const),
+        changeLabel: "منذ أمس",
+      };
+    }
+
+    if (summaryPeriod === "this_week") {
+      const current = summary.this_week;
+      const change = summary.this_week_vs_last_week;
+      return {
+        sales: `LE ${Number(current?.total_revenue || 0).toLocaleString()}`,
+        orders: (current?.order_count ?? 0).toLocaleString(),
+        aov: `LE ${Number(current?.average_order_value || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}`,
+        salesChange: change?.revenue_change_percentage,
+        ordersChange: change?.order_count_change_percentage,
+        aovChange: change?.aov_change_percentage,
+        salesTrend:
+          (change?.revenue_change_percentage ?? 0) >= 0
+            ? ("up" as const)
+            : ("down" as const),
+        ordersTrend:
+          (change?.order_count_change_percentage ?? 0) >= 0
+            ? ("up" as const)
+            : ("down" as const),
+        aovTrend:
+          (change?.aov_change_percentage ?? 0) >= 0
+            ? ("up" as const)
+            : ("down" as const),
+        changeLabel: "منذ الأسبوع الماضي",
+      };
+    }
+
+    // this_month
+    const current = summary.this_month;
+    const change = summary.this_month_vs_last_month;
+    return {
+      sales: `LE ${Number(current?.total_revenue || 0).toLocaleString()}`,
+      orders: (current?.order_count ?? 0).toLocaleString(),
+      aov: `LE ${Number(current?.average_order_value || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}`,
+      salesChange: change?.revenue_change_percentage,
+      ordersChange: change?.order_count_change_percentage,
+      aovChange: change?.aov_change_percentage,
+      salesTrend:
+        (change?.revenue_change_percentage ?? 0) >= 0
+          ? ("up" as const)
+          : ("down" as const),
+      ordersTrend:
+        (change?.order_count_change_percentage ?? 0) >= 0
+          ? ("up" as const)
+          : ("down" as const),
+      aovTrend:
+        (change?.aov_change_percentage ?? 0) >= 0
+          ? ("up" as const)
+          : ("down" as const),
+      changeLabel: "منذ الشهر الماضي",
+    };
+  };
+
+  const metrics = getSummaryMetrics();
+
   const statCards = [
     {
       id: 6,
       title: "المبيعات",
-      value:
-        totalSales != null ? `LE ${Number(totalSales).toLocaleString()}` : "…",
+      value: metrics.sales,
       gradient: "from-[#fda481] to-[#b4182d]",
       icon: DollarSign,
-      trend: "up" as const,
-      change: "",
+      trend: metrics.salesTrend,
+      change:
+        metrics.salesChange != null
+          ? `${Math.abs(metrics.salesChange).toFixed(1)}%`
+          : "",
+      changeLabel: metrics.changeLabel,
     },
     {
       id: 1,
       title: "إجمالي الطلبات",
-      value: totalOrders ?? "…",
+      value: metrics.orders,
       gradient: "from-[#b4182d] to-[#54162b]",
       icon: ShoppingCart,
-      trend: "up" as const,
-      change: "",
+      trend: metrics.ordersTrend,
+      change:
+        metrics.ordersChange != null
+          ? `${Math.abs(metrics.ordersChange).toFixed(1)}%`
+          : "",
+      changeLabel: metrics.changeLabel,
+    },
+    {
+      id: 8,
+      title: "متوسط قيمة الطلب (AOV)",
+      value: metrics.aov,
+      gradient: "from-[#fda481] to-[#54162b]",
+      icon: BarChart3,
+      trend: metrics.aovTrend,
+      change:
+        metrics.aovChange != null
+          ? `${Math.abs(metrics.aovChange).toFixed(1)}%`
+          : "",
+      changeLabel: metrics.changeLabel,
     },
     {
       id: 3,
       title: "إجمالي المخزون",
-      value: totalStock ?? "…",
+      value: totalStock != null ? Number(totalStock).toLocaleString() : "…",
       gradient: "from-[#fda481] to-[#b4182d]",
-      icon: BarChart3,
+      icon: Package,
       trend: "up" as const,
       change: "",
-    },
-    {
-      id: 5,
-      title: "المستخدمين",
-      value: totalUsers ?? "…",
-      gradient: "from-[#37415c] to-[#242e49]",
-      icon: Users,
-      trend: "up" as const,
-      change: "",
+      changeLabel: "",
     },
   ];
-
-  const getChartData = () => {
-    if (!salesData || salesData.length === 0)
-      return { maxValue: 0, steps: [] as number[] };
-    const maxValue = Math.max(
-      ...salesData.map((d) => (chartView === "sales" ? d.sales : d.orders)),
-      1,
-    );
-    const roundedMax = Math.ceil(maxValue / 10) * 10;
-    const step = roundedMax / 4;
-    const steps = [
-      roundedMax,
-      roundedMax - step,
-      roundedMax - step * 2,
-      roundedMax - step * 3,
-      0,
-    ];
-    return { maxValue: roundedMax, steps };
-  };
-
-  const { maxValue, steps } = getChartData();
 
   return (
     <>
       {/* Header */}
-      <div className="mb-10">
-        <h1 className="text-4xl font-bold text-white mb-3">لوحة التحكم</h1>
-        <p className="text-gray-400 text-base">مرحباً بعودتك</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+        <div>
+          <h1 className="text-4xl font-bold text-white mb-3">لوحة التحكم</h1>
+          <p className="text-gray-400 text-base">مرحباً بعودتك</p>
+        </div>
+
+        {/* Top Period Selector */}
+        <div className="flex items-center gap-1 bg-[#1a1d29] rounded-xl p-1 border border-white/10 self-start md:self-auto">
+          {(["all", "today", "this_week", "this_month"] as const).map((p) => {
+            const labels = {
+              all: "كل الأوقات",
+              today: "اليوم",
+              this_week: "هذا الأسبوع",
+              this_month: "هذا الشهر",
+            };
+            return (
+              <button
+                key={p}
+                onClick={() => setSummaryPeriod(p)}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                  summaryPeriod === p
+                    ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-md"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {labels[p]}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {loading && (
@@ -136,228 +423,336 @@ export default function OverviewPage() {
             <p className="text-gray-400 text-sm mb-2 font-medium">
               {stat.title}
             </p>
-            <p className="text-3xl font-bold text-white">{stat.value}</p>
+            <p className="text-3xl font-bold text-white mb-1">{stat.value}</p>
+            {stat.change && stat.changeLabel ? (
+              <p className="text-[11px] text-gray-500 font-medium">
+                {stat.changeLabel}
+              </p>
+            ) : (
+              <div className="h-[16px]" />
+            )}
           </div>
         ))}
       </div>
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Revenue Analytics */}
-        <div className="lg:col-span-2 bg-[#1a1d29] rounded-2xl p-8 border border-white/10">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-xl font-bold text-white mb-2">
-                تحليل الإيرادات
-              </h2>
-              <p className="text-sm text-gray-400 font-medium">الأداء الشهري</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1 bg-[#0f1117] rounded-xl p-1 border border-white/10">
+        <div className="lg:col-span-2 bg-[#1a1d29] rounded-2xl p-8 border border-white/10 flex flex-col justify-between">
+          <div>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-xl font-bold text-white mb-2">
+                  تحليل الأداء والمبيعات
+                </h2>
+                <p className="text-sm text-gray-400 font-medium">
+                  {period === "daily"
+                    ? "الأداء اليومي (آخر 7 أيام)"
+                    : period === "weekly"
+                      ? "الأداء الأسبوعي (آخر 4 أسابيع)"
+                      : "الأداء الشهري (آخر 6 أشهر)"}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Period Selector */}
+                <div className="flex items-center gap-1 bg-[#0f1117] rounded-xl p-1 border border-white/10">
+                  <button
+                    onClick={() => setPeriod("daily")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      period === "daily"
+                        ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-md"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    يومي
+                  </button>
+                  <button
+                    onClick={() => setPeriod("weekly")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      period === "weekly"
+                        ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-md"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    أسبوعي
+                  </button>
+                  <button
+                    onClick={() => setPeriod("monthly")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      period === "monthly"
+                        ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-md"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    شهري
+                  </button>
+                </div>
+
+                {/* Metric Selector */}
+                <div className="flex items-center gap-1 bg-[#0f1117] rounded-xl p-1 border border-white/10">
+                  <button
+                    onClick={() => setMetric("revenue")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      metric === "revenue"
+                        ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-md"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    الإيرادات
+                  </button>
+                  <button
+                    onClick={() => setMetric("orders")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      metric === "orders"
+                        ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-md"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    الطلبات
+                  </button>
+                </div>
+
+                {/* NEW: Comparison Toggle */}
                 <button
-                  onClick={() => setChartView("sales")}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold ${
-                    chartView === "sales"
-                      ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-lg"
-                      : "text-gray-400 hover:text-white"
-                  }`}
+                  onClick={() => setShowComparison((v) => !v)}
+                  disabled={comparisonValue == null}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                    showComparison
+                      ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                      : "bg-[#0f1117] text-gray-400 border-white/10 hover:text-white"
+                  } ${comparisonValue == null ? "opacity-40 cursor-not-allowed" : ""}`}
+                  title="قارن بالفترة السابقة"
                 >
-                  المبيعات
-                </button>
-                <button
-                  onClick={() => setChartView("orders")}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold ${
-                    chartView === "orders"
-                      ? "bg-gradient-to-r from-[#fda481] to-[#b4182d] text-white shadow-lg"
-                      : "text-gray-400 hover:text-white"
-                  }`}
-                >
-                  الطلبات
+                  <GitCompare className="w-3.5 h-3.5" />
+                  مقارنة بالفترة السابقة
                 </button>
               </div>
             </div>
+
+            {activeChartData && activeChartData.length > 0 ? (
+              <div className="h-[320px] w-full text-right" dir="ltr">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={activeChartData}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient
+                        id="colorMetric"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="#b4182d"
+                          stopOpacity={0.3}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="#fda481"
+                          stopOpacity={0.0}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255,255,255,0.05)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="formattedDate"
+                      stroke="#6b7280"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={false}
+                      dy={10}
+                    />
+                    <YAxis
+                      stroke="#6b7280"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(value) =>
+                        metric === "revenue" ? `${value}` : value
+                      }
+                    />
+                    <Tooltip
+                      content={
+                        <CustomTooltip
+                          metric={metric}
+                          comparisonValue={comparisonValue}
+                          showComparison={showComparison}
+                        />
+                      }
+                      cursor={{
+                        stroke: "rgba(255,255,255,0.1)",
+                        strokeWidth: 1,
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke="#b4182d"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#colorMetric)"
+                    />
+                    {showComparison && comparisonValue != null && (
+                      <ReferenceLine
+                        y={comparisonValue}
+                        stroke="#fbbf24"
+                        strokeDasharray="6 4"
+                        strokeWidth={2}
+                        label={{
+                          value:
+                            metric === "revenue"
+                              ? `الفترة السابقة: LE ${Number(comparisonValue).toLocaleString()}`
+                              : `الفترة السابقة: ${comparisonValue} طلب`,
+                          position: "insideTopRight",
+                          fill: "#fbbf24",
+                          fontSize: 11,
+                          fontWeight: 700,
+                        }}
+                      />
+                    )}
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="h-[320px] flex flex-col items-center justify-center text-gray-400">
+                <BarChart3 className="w-16 h-16 mb-4 opacity-20" />
+                <p className="text-base font-semibold mb-1">
+                  لا توجد بيانات متاحة
+                </p>
+                <p className="text-xs text-gray-500">
+                  سيتم عرض الرسم البياني فور توفر البيانات
+                </p>
+              </div>
+            )}
           </div>
 
-          {salesData && salesData.length > 0 ? (
-            <div className="relative">
-              <div className="flex gap-4">
-                {/* Y-axis */}
-                <div className="flex flex-col justify-between h-[400px] text-sm text-gray-400 font-semibold pt-2 pb-12">
-                  {steps.map((value, i) => (
-                    <div key={i} className="flex items-center h-0">
-                      <span className="whitespace-nowrap">
-                        {chartView === "sales" ? `${value}` : value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Chart Area */}
-                <div className="flex-1 relative">
-                  <div className="absolute inset-0 flex flex-col justify-between pb-12 pt-2">
-                    {steps.map((_, i) => (
-                      <div key={i} className="w-full border-t border-white/5" />
-                    ))}
-                  </div>
-
-                  <div className="relative h-[400px] flex items-end justify-between gap-2 px-2 pb-12 pt-2">
-                    {salesData.map((monthData, index: number) => {
-                      const value =
-                        chartView === "sales"
-                          ? monthData.sales
-                          : monthData.orders;
-                      const heightPercentage =
-                        maxValue > 0 ? (value / maxValue) * 100 : 0;
-                      const isHovered = hoveredBar === index;
-                      const hasData = value > 0;
-
-                      return (
-                        <div
-                          key={index}
-                          className="flex-1 flex flex-col items-center justify-end h-full"
-                          onMouseEnter={() => setHoveredBar(index)}
-                          onMouseLeave={() => setHoveredBar(null)}
-                        >
-                          <div
-                            className="w-full flex items-end justify-center"
-                            style={{ height: "100%" }}
-                          >
-                            <motion.div
-                              initial={{ height: 0 }}
-                              animate={{ height: `${heightPercentage}%` }}
-                              transition={{
-                                delay: 0.1 + index * 0.05,
-                                type: "spring",
-                                stiffness: 100,
-                                damping: 15,
-                              }}
-                              className={`w-full max-w-[50px] rounded-t-xl relative ${
-                                hasData
-                                  ? "bg-gradient-to-t from-[#eb0505] via-[#fff] to-[#ffd4c1] cursor-pointer shadow-lg"
-                                  : "bg-gradient-to-t from-white/5 to-white/10"
-                              }`}
-                              style={{
-                                minHeight: hasData ? "8px" : "4px",
-                                transform:
-                                  isHovered && hasData
-                                    ? "scaleX(1.1)"
-                                    : "scaleX(1)",
-                                boxShadow:
-                                  isHovered && hasData
-                                    ? "0 0 20px rgba(253, 164, 129, 0.5)"
-                                    : "none",
-                              }}
-                            >
-                              {isHovered && hasData && (
-                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-[#0f1117] px-4 py-3 rounded-xl shadow-2xl border border-[#fff]/30 whitespace-nowrap z-50">
-                                  <div className="text-center">
-                                    <p className="text-xs text-gray-400 font-medium mb-1">
-                                      {monthData.name}
-                                    </p>
-                                    <p className="text-xl font-bold text-[#fff] mb-0.5">
-                                      {chartView === "sales"
-                                        ? `${monthData.sales}`
-                                        : monthData.orders}
-                                    </p>
-                                    <p className="text-xs text-gray-500">
-                                      {chartView === "sales"
-                                        ? `${monthData.orders} الطلبات`
-                                        : `${monthData.sales} الإيراد`}
-                                    </p>
-                                  </div>
-                                  <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
-                                    <div className="w-3 h-3 bg-[#0f1117] border-r border-b border-[#fff]/30 rotate-45" />
-                                  </div>
-                                </div>
-                              )}
-                            </motion.div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* X-axis labels */}
-                  <div className="absolute bottom-0 left-0 right-0 h-12 flex items-center justify-between px-2 gap-2">
-                    {salesData.map((monthData, index: number) => (
-                      <div key={index} className="flex-1 text-center">
-                        <span
-                          className={`text-xs font-bold ${hoveredBar === index ? "text-[#fff]" : "text-gray-400"}`}
-                        >
-                          {monthData.name.slice(0, 3)}
+          {/* Period Summary Stats */}
+          {activeSummary && (
+            <div className="mt-8 pt-6 border-t border-white/5">
+              <p className="text-xs text-gray-400 font-semibold mb-4 text-right">
+                ملخص الفترة الحالية ({activeSummary.title})
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Revenue Card */}
+                <div className="bg-white/5 rounded-xl p-4 border border-white/5 hover:border-white/10 transition-colors text-right">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-gray-400 font-medium">
+                      إجمالي الإيرادات
+                    </span>
+                    {activeSummary.change?.revenue_change_percentage !==
+                      undefined && (
+                      <div
+                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          activeSummary.change.revenue_change_percentage >= 0
+                            ? "bg-emerald-500/10 text-emerald-400"
+                            : "bg-rose-500/10 text-rose-400"
+                        }`}
+                      >
+                        {activeSummary.change.revenue_change_percentage >= 0 ? (
+                          <TrendingUp className="w-3 h-3" />
+                        ) : (
+                          <TrendingDown className="w-3 h-3" />
+                        )}
+                        <span>
+                          {Math.abs(
+                            activeSummary.change.revenue_change_percentage,
+                          ).toFixed(1)}
+                          %
                         </span>
                       </div>
-                    ))}
+                    )}
                   </div>
-                </div>
-              </div>
-
-              {/* Summary Stats */}
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-white/30 transition-colors">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 flex items-center justify-center">
-                      <DollarSign className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <p className="text-xs text-gray-400 font-medium">
-                      إجمالي المبيعات
-                    </p>
-                  </div>
-                  <p className="text-[16px] md:text-2xl font-bold text-white">
-                    {salesData
-                      .reduce((sum: number, d) => sum + d.sales, 0)
-                      .toLocaleString()}
+                  <p className="text-xl font-bold text-white">
+                    LE{" "}
+                    {Number(
+                      activeSummary.current?.total_revenue || 0,
+                    ).toLocaleString()}
                   </p>
                 </div>
 
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-white/30 transition-colors">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/20 flex items-center justify-center">
-                      <ShoppingCart className="w-4 h-4 text-blue-400" />
-                    </div>
-                    <p className="text-xs text-gray-400 font-medium">
+                {/* Orders Card */}
+                <div className="bg-white/5 rounded-xl p-4 border border-white/5 hover:border-white/10 transition-colors text-right">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-gray-400 font-medium">
                       إجمالي الطلبات
-                    </p>
+                    </span>
+                    {activeSummary.change?.order_count_change_percentage !==
+                      undefined && (
+                      <div
+                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          activeSummary.change.order_count_change_percentage >=
+                          0
+                            ? "bg-emerald-500/10 text-emerald-400"
+                            : "bg-rose-500/10 text-rose-400"
+                        }`}
+                      >
+                        {activeSummary.change.order_count_change_percentage >=
+                        0 ? (
+                          <TrendingUp className="w-3 h-3" />
+                        ) : (
+                          <TrendingDown className="w-3 h-3" />
+                        )}
+                        <span>
+                          {Math.abs(
+                            activeSummary.change.order_count_change_percentage,
+                          ).toFixed(1)}
+                          %
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-[16px] md:text-2xl font-bold text-white">
-                    {salesData.reduce((sum: number, d) => sum + d.orders, 0)}
+                  <p className="text-xl font-bold text-white">
+                    {activeSummary.current?.order_count || 0} طلب
                   </p>
                 </div>
 
-                <div className="col-span-2 bg-white/5 rounded-xl p-4 border border-white/10 hover:border-white/30 transition-colors">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-white/20 to-black/20 flex items-center justify-center">
-                      <TrendingUp className="w-4 h-4 text-white" />
-                    </div>
-                    <p className="text-xs text-gray-400 font-medium">
+                {/* AOV Card */}
+                <div className="bg-white/5 rounded-xl p-4 border border-white/5 hover:border-white/10 transition-colors text-right">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-gray-400 font-medium">
                       متوسط قيمة الطلب
-                    </p>
+                    </span>
+                    {activeSummary.change?.aov_change_percentage !==
+                      undefined && (
+                      <div
+                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          activeSummary.change.aov_change_percentage >= 0
+                            ? "bg-emerald-500/10 text-emerald-400"
+                            : "bg-rose-500/10 text-rose-400"
+                        }`}
+                      >
+                        {activeSummary.change.aov_change_percentage >= 0 ? (
+                          <TrendingUp className="w-3 h-3" />
+                        ) : (
+                          <TrendingDown className="w-3 h-3" />
+                        )}
+                        <span>
+                          {Math.abs(
+                            activeSummary.change.aov_change_percentage,
+                          ).toFixed(1)}
+                          %
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-[16px] md:text-2xl font-bold text-white">
-                    {(() => {
-                      const ts = salesData.reduce(
-                        (sum: number, d) => sum + d.sales,
-                        0,
-                      );
-                      const to = salesData.reduce(
-                        (sum: number, d) => sum + d.orders,
-                        0,
-                      );
-                      return to > 0 ? (ts / to).toFixed(2) : "0.00";
-                    })()}
+                  <p className="text-xl font-bold text-white">
+                    LE{" "}
+                    {Number(
+                      activeSummary.current?.average_order_value || 0,
+                    ).toLocaleString(undefined, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}
                   </p>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="h-[400px] flex flex-col items-center justify-center text-gray-400">
-              <BarChart3 className="w-20 h-20 mb-4 opacity-20" />
-              <p className="text-xl font-semibold mb-2">
-                لا توجد بيانات مبيعات
-              </p>
-              <p className="text-sm text-gray-500">
-                ابدأ البيع لرؤية الإحصائيات هنا
-              </p>
             </div>
           )}
         </div>

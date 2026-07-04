@@ -548,3 +548,65 @@ export type CheckoutFormValues = {
   saveInfo?: boolean;
 };
 
+// ─── Analytics Types ─────────────────────────────────────────────────────
+
+export interface AnalyticsPeriodStats {
+  order_count: number;
+  total_revenue: number;
+  average_order_value: number;
+}
+
+export interface AnalyticsChangePercentage {
+  order_count_change_percentage: number;
+  revenue_change_percentage: number;
+  aov_change_percentage: number;
+}
+
+export interface AnalyticsSummary {
+  today: AnalyticsPeriodStats;
+  yesterday: AnalyticsPeriodStats;
+  today_vs_yesterday: AnalyticsChangePercentage;
+  this_week: AnalyticsPeriodStats;
+  last_week: AnalyticsPeriodStats;
+  this_week_vs_last_week: AnalyticsChangePercentage;
+  this_month: AnalyticsPeriodStats;
+  last_month: AnalyticsPeriodStats;
+  this_month_vs_last_month: AnalyticsChangePercentage;
+}
+
+export interface AnalyticsDailyChart {
+  date: string;
+  order_count: number;
+  total_revenue: number;
+}
+
+export interface AnalyticsWeeklyChart {
+  week: string;
+  order_count: number;
+  total_revenue: number;
+}
+
+export interface AnalyticsMonthlyChart {
+  month: string;
+  order_count: number;
+  total_revenue: number;
+}
+
+export interface AnalyticsCharts {
+  daily: AnalyticsDailyChart[];
+  weekly: AnalyticsWeeklyChart[];
+  monthly: AnalyticsMonthlyChart[];
+}
+
+export interface AnalyticsResponse {
+  summary: AnalyticsSummary;
+  charts: AnalyticsCharts;
+}
+
+export interface Notification {
+  id: number;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+

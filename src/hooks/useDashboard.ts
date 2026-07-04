@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dashboardAPI } from "../api/dashboardApi";
-import { ErrorResponse, OrderStatus, SiteSettings } from "../type/type";
+import { ErrorResponse, OrderStatus, SiteSettings, Notification } from "../type/type";
 import { AxiosError } from "axios";
 
 export const dashboardKeys = {
@@ -52,6 +52,8 @@ export const dashboardKeys = {
   governorate: (id: number) => [...dashboardKeys.governorates(), id] as const,
   shippingGovernorates: () =>
     [...dashboardKeys.all, "shipping-governorates"] as const,
+  notifications: () => [...dashboardKeys.all, "notifications"] as const,
+  analytics: () => [...dashboardKeys.all, "analytics"] as const,
 };
 
 export const useGetRecentOrders = (
@@ -377,3 +379,50 @@ export const useMakeAdmin = () => {
     },
   });
 };
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+export const useGetNotifications = () => {
+  return useQuery({
+    queryKey: dashboardKeys.notifications(),
+    queryFn: dashboardAPI.getNotifications,
+    staleTime: 30 * 1000,
+    refetchInterval: 30 * 1000, // polling بسيط لتحديث العداد بشكل دوري
+  });
+};
+
+export const useMarkNotificationAsRead = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => dashboardAPI.markNotificationAsRead(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.notifications() });
+    },
+    onError: (error: AxiosError<ErrorResponse>) => {
+      // console.error("Mark notification as read failed:", error);
+    },
+  });
+};
+
+export const useMarkAllNotificationsAsRead = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => dashboardAPI.markAllNotificationsAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.notifications() });
+    },
+    onError: (error: AxiosError<ErrorResponse>) => {
+      // console.error("Mark all notifications as read failed:", error);
+    },
+  });
+};
+
+export const useGetAnalytics = () => {
+  return useQuery({
+    queryKey: dashboardKeys.analytics(),
+    queryFn: dashboardAPI.getAnalytics,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
