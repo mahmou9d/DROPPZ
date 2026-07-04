@@ -30,6 +30,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import DeviceIDProvider from "./lib/DeviceIDProvider.tsx";
 import BannersSettingsPage from "./components/Bannerspage.tsx";
 import { PaymentPopup } from "./components/Paymentresult.tsx";
+import AnalyticsTracker from "./lib/AnalyticsTracker.tsx";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const App = () => (
           <Sonner />
           <DeviceIDProvider />
           <BrowserRouter>
+            <AnalyticsTracker />
             <PixelTracker />
             <CartDrawer />
             <WhatsAppButton />
