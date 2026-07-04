@@ -7,7 +7,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCats } from "@/lib/CatsContext";
 import { useGetCartItems } from "@/hooks/useCart";
 
-
 const navItems = [
   { to: "/", label: "الرئيسية" },
   { to: "/products", label: "المنتجات" },
@@ -33,14 +32,14 @@ export const DashboardIcon = () => (
 );
 
 const Navbar = () => {
-   const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   //  const { count, setOpen: setCartOpen } = useCart();
-   const { setCartOpen } = useCats();
-   const { data: items = [] } = useGetCartItems();
-const navgate = useNavigate();
-   const { isAuthenticated, logout } = useAuth();
-   const count = items.reduce((acc, item) => acc + item.quantity, 0);
-   const userRole = localStorage.getItem("userRole");
+  const { setCartOpen } = useCats();
+  const { data: items = [] } = useGetCartItems();
+  const navgate = useNavigate();
+  const { isAuthenticated, logout, isAdmin } = useAuth();
+  const count = items.reduce((acc, item) => acc + item.quantity, 0);
+  const userRole = localStorage.getItem("userRole");
   return (
     <header className="sticky top-0 z-50 bg-cream/80 backdrop-blur-lg border-b border-border/50">
       <div className="container flex items-center justify-between h-16 md:h-20">
@@ -107,7 +106,7 @@ const navgate = useNavigate();
               <User className="w-5 h-5" />
             </Link>
           )}
-          {userRole === "true" && (
+          {isAdmin && (
             <Link
               to="/admin"
               className="text-ink hover:text-burnt transition-colors"

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dashboardAPI } from "../api/dashboardApi";
-import { ErrorResponse, OrderStatus, SiteSettings, Notification } from "../type/type";
+import { ErrorResponse, OrderStatus, SiteSettings } from "../type/type";
 import { AxiosError } from "axios";
 
 export const dashboardKeys = {
@@ -52,8 +52,8 @@ export const dashboardKeys = {
   governorate: (id: number) => [...dashboardKeys.governorates(), id] as const,
   shippingGovernorates: () =>
     [...dashboardKeys.all, "shipping-governorates"] as const,
-  notifications: () => [...dashboardKeys.all, "notifications"] as const,
   analytics: () => [...dashboardKeys.all, "analytics"] as const,
+  notifications: () => [...dashboardKeys.all, "notifications"] as const,
 };
 
 export const useGetRecentOrders = (
@@ -71,7 +71,6 @@ export const useGetRecentOrders = (
     ],
     queryFn: () =>
       dashboardAPI.getRecentOrders({
-        
         page: isFiltered ? undefined : page,
         search: search || undefined,
         status: status || undefined,
@@ -380,6 +379,14 @@ export const useMakeAdmin = () => {
   });
 };
 
+export const useGetAnalytics = () => {
+  return useQuery({
+    queryKey: dashboardKeys.analytics(),
+    queryFn: dashboardAPI.getAnalytics,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
 // ─── Notifications ───────────────────────────────────────────────────────────
 export const useGetNotifications = () => {
   return useQuery({
@@ -396,7 +403,9 @@ export const useMarkNotificationAsRead = () => {
   return useMutation({
     mutationFn: (id: number) => dashboardAPI.markNotificationAsRead(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: dashboardKeys.notifications() });
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.notifications(),
+      });
     },
     onError: (error: AxiosError<ErrorResponse>) => {
       // console.error("Mark notification as read failed:", error);
@@ -410,19 +419,12 @@ export const useMarkAllNotificationsAsRead = () => {
   return useMutation({
     mutationFn: () => dashboardAPI.markAllNotificationsAsRead(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: dashboardKeys.notifications() });
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.notifications(),
+      });
     },
     onError: (error: AxiosError<ErrorResponse>) => {
       // console.error("Mark all notifications as read failed:", error);
     },
   });
 };
-
-export const useGetAnalytics = () => {
-  return useQuery({
-    queryKey: dashboardKeys.analytics(),
-    queryFn: dashboardAPI.getAnalytics,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
