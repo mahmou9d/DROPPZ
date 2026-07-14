@@ -5,8 +5,8 @@ import axios from "axios";
 
 const BASE_URL =
   (import.meta as any).env?.VITE_API_BASE_URL ||
-  // "https://web-production-6e53d4.up.railway.app/api";
-  "https://serverimprovement-production.up.railway.app/api";
+  "https://web-production-6e53d4.up.railway.app/api";
+// "https://serverimprovement-production.up.railway.app/api";
 
 export const publicClient = axios.create({
   baseURL: BASE_URL,

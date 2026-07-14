@@ -19,7 +19,7 @@ import { toast } from "@/hooks/use-toast";
 import { useGetProducts, useGetSingleProduct } from "@/hooks/useProducts";
 import { useGetReviews, useAddReview } from "@/hooks/useReviews";
 import { useAddToCart } from "@/hooks/useCart";
-import { useCats } from "@/lib/CatsContext";
+import { useCats } from "@/context/CatsContext";
 
 /* ── Skeleton ── */
 function Skeleton() {

@@ -8,7 +8,7 @@ import {
   useGetNotifications,
   useMarkNotificationAsRead,
   useMarkAllNotificationsAsRead,
-} from "../hooks/useDashboard";
+} from "../../hooks/useDashboard";
 
 interface HeaderProps {
   sidebarOpen: boolean;

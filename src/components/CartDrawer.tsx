@@ -16,7 +16,7 @@ import {
   useRemoveFromCart,
   useUpdateCartQuantity,
 } from "@/hooks/useCart";
-import { useCats } from "@/lib/CatsContext";
+import { useCats } from "@/context/CatsContext";
 
 /* ── Qty Button ── */
 const QtyButton = forwardRef<

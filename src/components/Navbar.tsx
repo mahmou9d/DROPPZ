@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 import { ShoppingBag, Menu, User, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { RefreshDeviceID } from "@/lib/DeviceIDProvider";
+import { RefreshDeviceID } from "@/context/DeviceIDProvider";
 import { useAuth } from "@/hooks/useAuth";
-import { useCats } from "@/lib/CatsContext";
+import { useCats } from "@/context/CatsContext";
 import { useGetCartItems } from "@/hooks/useCart";
 
 const navItems = [
