@@ -137,11 +137,14 @@ export const productsAPI = {
     let mapped = (data || []).map(mapProductRow);
 
     if (params?.category && params.category !== "all") {
-      const target = params.category.toLowerCase();
+      const targets = params.category
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
       mapped = mapped.filter(
         (p) =>
-          p.categories.some((c) => c.toLowerCase() === target) ||
-          p.category.toLowerCase() === target,
+          p.categories.some((c) => targets.includes(c.toLowerCase())) ||
+          targets.includes(p.category.toLowerCase()),
       );
     }
 
