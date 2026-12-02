@@ -1,6 +1,6 @@
 "use client";
 
-import { apiClient } from "@/lib/apiClient";
+import { getCurrentLang, getDeviceId, supabase } from "@/lib/supabaseClient";
 import {
   CheckoutFormData,
   CheckoutSessionResponse,
@@ -9,102 +9,116 @@ import {
   PayPalCaptureResponse,
   PayPalOrderResponse,
   PlaceOrderResponse,
-  // تأكد من إضافة الـ Types الجديدة في ملف type.ts
-  // ShippingResponse,
-  // TrackingResponse,
 } from "@/type/type";
 
 export const paymentAPI = {
   placeOrder: async (
     orderData: CheckoutFormData,
   ): Promise<PlaceOrderResponse> => {
-    const { data } = await apiClient.post<PlaceOrderResponse>(
-      "/orders/place/",
+    const { data, error } = await supabase.rpc("place_order", {
+      p_full_name: orderData.full_name,
+      p_full_address: orderData.full_address,
+      p_guest_email: orderData.guest_email || "",
+      p_order_notes: orderData.order_notes || "",
+      p_phone_number: orderData.phone_number,
+      p_country: orderData.country || "Egypt",
+      p_payment_method: orderData.payment_method,
+      p_governorate_id: Number(orderData.governorate_id),
+      p_device_id: getDeviceId(),
+    });
 
-      orderData,
-    );
+    if (error || !data) {
+      throw new Error(error?.message || "Failed to place order");
+    }
 
-    return data;
+    return data as PlaceOrderResponse;
   },
-
-  // TODO
 
   createCheckoutSession: async (
     order_id: number,
   ): Promise<CheckoutSessionResponse> => {
-    const { data } = await apiClient.post<CheckoutSessionResponse>(
-      "/payment/create-checkout-session/",
+    const { data, error } = await supabase.functions.invoke("payment-stripe", {
+      body: { order_id },
+    });
 
-      { order_id },
-    );
+    if (error || !data?.url) {
+      throw new Error(error?.message || "Failed to create Stripe checkout session");
+    }
 
-    return data;
+    return { url: data.url };
   },
 
-  createPayPalOrder: async (order_id: number): Promise<PayPalOrderResponse> => {
-    const { data } = await apiClient.post<PayPalOrderResponse>(
-      "/paypal/create-order/",
-
-      { order_id },
-    );
-
-    return data;
+  createPayPalOrder: async (_order_id: number): Promise<PayPalOrderResponse> => {
+    throw new Error("PayPal is disabled; please use Stripe or COD");
   },
 
   capturePayPalOrder: async (
-    payload: PayPalCapture,
+    _payload: PayPalCapture,
   ): Promise<PayPalCaptureResponse> => {
-    const { data } = await apiClient.post<PayPalCaptureResponse>(
-      "/paypal/capture-order/",
-
-      payload,
-    );
-
-    return data;
+    throw new Error("PayPal is disabled; please use Stripe or COD");
   },
 
   paymentPaymob: async (
-    order_id: string,
-    payment_method?: string,
-    wallet_number?: string,
+    _order_id: string,
+    _payment_method?: string,
+    _wallet_number?: string,
   ): Promise<CheckoutSessionResponse> => {
-    const { data } = await apiClient.post<CheckoutSessionResponse>(
-      "/payment/paymob/create-checkout/",
-      { order_id, payment_method, wallet_number },
-    );
-    return data;
+    throw new Error("Paymob is disabled; please use Stripe or COD");
   },
 
-  // --- إضافة دوال الشحن (بوسطة عبر Django) ---
-
-  /**
-   * إنشاء شحنة جديدة بعد التأكد من الدفع
-   * سيقوم Django باستلام هذا الطلب ومناداة Bosta API
-   */
-  // createBostaShipment: async (orderId: number): Promise<ShippingResponse> => {
-  //   const { data } = await apiClient.post<ShippingResponse>(
-  //     "/shipping/bosta/create/",
-  //     { order_id: orderId },
-  //   );
-  //   return data;
-  // },
-
-  /**
-   * تتبع حالة الشحنة باستخدام رقم التتبع
-   */
-  // trackBostaShipment: async (
-  //   trackingNumber: string,
-  // ): Promise<TrackingResponse> => {
-  //   const { data } = await apiClient.get<TrackingResponse>(
-  //     `/shipping/bosta/track/${trackingNumber}/`,
-  //   );
-  //   return data;
-  // },
-
-
   orderHistory: async (): Promise<OrderHistoryResponse> => {
-    const { data } =
-      await apiClient.get<OrderHistoryResponse>("/orders/history/");
-    return data;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const deviceId = getDeviceId();
+    const lang = getCurrentLang();
+
+    let query = supabase
+      .from("orders")
+      .select(
+        `
+        *,
+        governorates ( name_en, name_ar ),
+        order_items ( * )
+      `,
+      )
+      .order("created_at", { ascending: false });
+
+    if (user) {
+      query = query.eq("user_id", user.id);
+    } else if (deviceId) {
+      query = query.eq("device_id", deviceId);
+    } else {
+      return [];
+    }
+
+    const { data, error } = await query;
+    if (error || !data) return [];
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return data.map((o: any) => ({
+      id: String(o.id),
+      status: o.status,
+      total_price: Number(o.total_price),
+      created_at: o.created_at,
+      items: (o.order_items || []).map((item: any) => ({
+        variant_name: item.variant_name,
+        variant_volume: item.variant_volume,
+        quantity: item.quantity,
+        price: String(item.price),
+        subtotal: Number(item.subtotal),
+        created_at: item.created_at,
+      })),
+      full_name: o.full_name,
+      full_address: o.full_address,
+      phone_number: o.phone_number,
+      country: o.country,
+      shipping_fee: String(o.shipping_fee),
+      governorate_name: o.governorates
+        ? lang === "ar"
+          ? o.governorates.name_ar
+          : o.governorates.name_en
+        : "",
+    }));
   },
 };

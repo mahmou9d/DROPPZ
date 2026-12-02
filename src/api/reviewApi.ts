@@ -1,26 +1,60 @@
 "use client";
 
-import { apiClient } from "@/lib/apiClient";
+import { supabase } from "@/lib/supabaseClient";
 import { AddReviewRequest, TReview } from "../type/type";
-import { publicClient } from "@/lib/publicClient";
 
 export const reviewAPI = {
-
-  // TODO
-  
   getReviews: async (productId?: number): Promise<TReview[]> => {
-    const { data } = await publicClient.get<TReview[]>(
-      `/products/${productId}/reviews/`,
-    );
-    return data || [];
+    if (!productId) return [];
+
+    const { data, error } = await supabase
+      .from("reviews")
+      .select("id, comment, rating, customer_name, created_at")
+      .eq("product_id", productId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+    return (data || []) as TReview[];
   },
 
   addReview: async (payload: AddReviewRequest): Promise<TReview> => {
-    const { data } = await apiClient.post<TReview>("/reviews/add/", {
-      product: payload.product,
-      comment: payload.comment,
-      rating: Number(payload.rating),
-    });
-    return data;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      throw new Error("Please log in to add a review");
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", user.id)
+      .single();
+
+    const customerName =
+      profile?.full_name ||
+      (user.user_metadata?.full_name as string) ||
+      profile?.email ||
+      user.email ||
+      "Customer";
+
+    const { data, error } = await supabase
+      .from("reviews")
+      .insert({
+        product_id: payload.product,
+        user_id: user.id,
+        customer_name: customerName,
+        comment: payload.comment,
+        rating: Number(payload.rating),
+      })
+      .select("id, comment, rating, customer_name, created_at")
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || "Failed to add review");
+    }
+
+    return data as TReview;
   },
 };
