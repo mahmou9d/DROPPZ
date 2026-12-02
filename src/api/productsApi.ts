@@ -19,7 +19,10 @@ export function mapProductRow(row: any): Product {
     product_name: lang === "ar" ? row.name_ar || row.name_en : row.name_en || row.name_ar,
     category_name: "",
     price: String(v.price ?? "0"),
-    compare_at_price: String(v.compare_at_price ?? "0"),
+    compare_at_price:
+      Number(v.compare_at_price) > Number(v.price)
+        ? String(v.compare_at_price)
+        : "",
     is_on_sale: Boolean(v.is_on_sale),
     is_active: Boolean(v.is_active),
     stock: v.stock ?? 0,

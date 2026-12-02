@@ -563,22 +563,22 @@ const ProductDetailPage = () => {
   }, [selectedColor, sizeOptions]);
 
   const selectedPrice = selectedVariant?.price ?? null;
+  const priceNum = selectedPrice ? parseFloat(selectedPrice) : 0;
+  const compareNum = selectedVariant?.compare_at_price
+    ? parseFloat(selectedVariant.compare_at_price)
+    : 0;
   const comparePrice =
-    selectedVariant?.compare_at_price === selectedVariant?.price
-      ? null
-      : selectedVariant?.compare_at_price;
+    compareNum > 0 && compareNum > priceNum
+      ? selectedVariant?.compare_at_price
+      : null;
   const inStock = selectedVariant ? selectedVariant.stock > 0 : true;
   const variantImages = (selectedVariant?.images ?? []) as { url: string }[];
   const isAddingThisVariant = addingVariantId === selectedVariant?.id;
   const wasAddedThisVariant = addedVariantId === selectedVariant?.id;
 
   const discountPct =
-    comparePrice && selectedPrice
-      ? Math.round(
-          ((parseFloat(comparePrice) - parseFloat(selectedPrice)) /
-            parseFloat(comparePrice)) *
-            100,
-        )
+    comparePrice && priceNum > 0 && compareNum > priceNum
+      ? Math.round(((compareNum - priceNum) / compareNum) * 100)
       : null;
 
   const handleAdd = () => {

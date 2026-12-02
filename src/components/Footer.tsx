@@ -1,17 +1,21 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useGetCategory } from "@/hooks/useDashboard";
 import { Instagram, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
   const user = localStorage.getItem("access");
+  const { data: categories = [] } = useGetCategory();
+
   const columns = [
     {
       title: "تسوق",
       links: [
-        // { label: "كل المنتجات", to: "/products" },
-        { label: "تيشرتات", to: "/products" },
-        // { label: "هوديز", to: "/products" },
-        // { label: "إصدارات محدودة", to: "/products" },
+        { label: "كل المنتجات", to: "/products" },
+        ...categories.map((cat) => ({
+          label: cat.name_ar || cat.name,
+          to: `/products?category=${encodeURIComponent(cat.name)}`,
+        })),
       ],
     },
     {

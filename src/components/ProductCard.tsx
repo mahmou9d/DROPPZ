@@ -51,7 +51,7 @@ const ProductCard = ({ product }: { product: Product }) => {
           <span className="font-display font-black text-xl text-ink">
             {product.lowest_price} <span className="text-xl">ج.م</span>
           </span>
-          {product.highest_price !== product.lowest_price && (
+          {Number(product.highest_price) > Number(product.lowest_price) && (
             <span className="text-xl text-muted-foreground line-through">
               {product.highest_price}
               <span className="text-xl">ج.م</span>
