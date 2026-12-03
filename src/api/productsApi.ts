@@ -286,8 +286,10 @@ export const productsAPI = {
   addImageVariantsProduct: async (
     payload: FormData,
     variant_id: number,
-  ): Promise<AddImageVariants> => {
-    const file = (payload.get("image") || payload.get("file")) as File | null;
+  ): Promise<AddImageVariants & { id?: number }> => {
+    const file = (payload.get("img") ||
+      payload.get("image") ||
+      payload.get("file")) as File | null;
     if (!file) throw new Error("No image file provided");
 
     const isThumbnail = payload.get("is_thumbnail") === "true";
@@ -311,16 +313,21 @@ export const productsAPI = {
         .eq("variant_id", variant_id);
     }
 
-    const { error: dbError } = await supabase.from("variant_images").insert({
-      variant_id,
-      url: publicUrl,
-      storage_path: path,
-      is_thumbnail: isThumbnail,
-    });
+    const { data: inserted, error: dbError } = await supabase
+      .from("variant_images")
+      .insert({
+        variant_id,
+        url: publicUrl,
+        storage_path: path,
+        is_thumbnail: isThumbnail,
+      })
+      .select("id")
+      .single();
 
     if (dbError) throw new Error(dbError.message);
 
     return {
+      id: inserted?.id,
       message: "Image uploaded successfully",
       url: publicUrl,
     };
